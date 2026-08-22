@@ -1,80 +1,80 @@
 # DeuMediaDownloader
 
-DeuMediaDownloader ist eine Windows-Desktop-Anwendung zum Herunterladen von Musik und Videos
-aus Spotify, YouTube und TikTok. Die Oberfläche basiert auf CustomTkinter, der Download-Kern
-auf yt-dlp, die Konvertierung und Metadaten-Einbettung auf FFmpeg und mutagen.
+DeuMediaDownloader is a Windows desktop application for downloading music and videos
+from Spotify, YouTube and TikTok. The interface is built on CustomTkinter, the download
+core on yt-dlp, and conversion plus metadata embedding on FFmpeg and mutagen.
 
-Aktuelle Version: **v1.5.11**
+Current version: **v1.5.11**
 
 ---
 
-## Was die App kann
+## What the app does
 
-| Bereich | Kurzbeschreibung |
+| Area | Description |
 |---|---|
-| Drei Downloader | Spotify, YouTube und TikTok in einer App, wählbar über einen Launcher |
-| Spotify | Einzelne Tracks, komplette Playlisten und Alben über die offizielle Spotify-API |
-| YouTube | Einzelvideos und Playlisten, als Audio oder als Video |
-| TikTok | Einzelvideos, Profile, Hashtags und Sounds, als Video oder als Audio |
-| Formate | MP3 (128/192/256/320), AAC, OGG Vorbis, WAV sowie MP4, MKV und WebM |
-| Metadaten | Titel, Künstler, Album, Jahr und Cover werden automatisch eingebettet |
-| Parallele Downloads | Einstellbare Anzahl gleichzeitiger Downloads pro Downloader |
-| Warteschlange | Live-Fortschritt pro Eintrag, Statusanzeige und Protokoll |
-| Dateinamen | Frei wählbare Namensschemata mit Platzhaltern |
-| Zweisprachig | Deutsch und Englisch, Sprache wird beim Setup gesetzt |
-| Installer | Inno-Setup-Installer, der FFmpeg bei Bedarf automatisch mitinstalliert |
+| Three downloaders | Spotify, YouTube and TikTok in one app, selected from a launcher |
+| Spotify | Single tracks, complete playlists and albums via the official Spotify API |
+| YouTube | Single videos and playlists, as audio or as video |
+| TikTok | Single videos, profiles, hashtags and sounds, as video or as audio |
+| Formats | MP3 (128/192/256/320), AAC, OGG Vorbis, WAV plus MP4, MKV and WebM |
+| Metadata | Title, artist, album, year and cover art are embedded automatically |
+| Parallel downloads | Configurable number of concurrent downloads per downloader |
+| Queue | Live progress per entry, status display and log panel |
+| Filenames | Freely selectable naming schemes with placeholders |
+| Bilingual | German and English, language is set during setup |
+| Installer | Inno Setup installer that installs FFmpeg automatically when needed |
 
 ---
 
-## Wiki-Inhalt
+## Wiki contents
 
-### Für Nutzer
-- [[Installation]] - Installer, manuelle Installation, FFmpeg
-- [[Erste Schritte|Erste-Schritte]] - Spotify-API-Zugangsdaten einrichten und erster Download
-- [[Spotify Downloader|Spotify-Downloader]] - Tracks, Playlisten und Alben
-- [[YouTube Downloader|YouTube-Downloader]] - Videos, Playlisten, Untertitel, SponsorBlock
-- [[TikTok Downloader|TikTok-Downloader]] - Videos, Profile, Hashtags und Sounds
-- [[Formate und Qualität|Formate-und-Qualitaet]] - Welches Format wann sinnvoll ist
-- [[Dateinamen-Templates]] - Namensschemata und Platzhalter
-- [[Einstellungen]] - Vollständige Referenz aller Optionen
-- [[Fehlerbehebung]] - Typische Probleme und Lösungen
-- [[FAQ]] - Häufige Fragen
+### For users
+- [[Installation]] - Installer, manual install, FFmpeg
+- [[Getting Started|Getting-Started]] - Set up Spotify API credentials and run your first download
+- [[Spotify Downloader|Spotify-Downloader]] - Tracks, playlists and albums
+- [[YouTube Downloader|YouTube-Downloader]] - Videos, playlists, subtitles, SponsorBlock
+- [[TikTok Downloader|TikTok-Downloader]] - Videos, profiles, hashtags and sounds
+- [[Formats and Quality|Formats-and-Quality]] - Which format makes sense when
+- [[Filename Templates|Filename-Templates]] - Naming schemes and placeholders
+- [[Settings]] - Complete reference of every option
+- [[Troubleshooting]] - Common problems and fixes
+- [[FAQ]] - Frequently asked questions
 
-### Für Entwickler
-- [[Architektur]] - Module, Datenfluss und Klassen
-- [[Build und Release|Build-und-Release]] - PyInstaller, Inno Setup, GitHub Release
-- [[Changelog]] - Versionsverlauf
-
----
-
-## Schnellstart
-
-1. Aktuellen Installer aus den [Releases](https://github.com/EmilDeuOfficial/DeuMediaDownloader/releases) herunterladen
-2. `DeuMediaDownloader_Setup.exe` ausführen, FFmpeg wird automatisch mitinstalliert
-3. App starten, Downloader wählen
-4. Für Spotify einmalig die API-Zugangsdaten in den Einstellungen hinterlegen, siehe [[Erste Schritte|Erste-Schritte]]
-5. URL einfügen, Format wählen, Zielordner setzen, herunterladen
+### For developers
+- [[Architecture]] - Modules, data flow and classes
+- [[Build and Release|Build-and-Release]] - PyInstaller, Inno Setup, GitHub release
+- [[Changelog]] - Version history
 
 ---
 
-## Technischer Überblick
+## Quick start
+
+1. Download the latest installer from the [Releases page](https://github.com/EmilDeuOfficial/DeuMediaDownloader/releases)
+2. Run `DeuMediaDownloader_Setup.exe`, FFmpeg is installed along with it
+3. Start the app and pick a downloader
+4. For Spotify, enter your API credentials once in the settings, see [[Getting Started|Getting-Started]]
+5. Paste a URL, choose a format, set an output folder, download
+
+---
+
+## Technical overview
 
 ```
-main.py         Einstiegspunkt, Abhängigkeitsprüfung, Launcher-Schleife
-ui.py           Launcher und die drei Downloader-Fenster (CustomTkinter)
-downloader.py   Spotify-API, yt-dlp-Logik, Task-Manager für alle drei Quellen
-converter.py    FFmpeg-Suche und Metadaten-Einbettung via mutagen
-config.py       Version, Formate, Farben, Übersetzungen, Konfigurationsdatei
-assets.py       SVG-zu-Icon-Rendering für die Plattform-Logos
-build.py        Vollautomatischer Build: PyInstaller plus Inno Setup
+main.py         Entry point, dependency check, launcher loop
+ui.py           Launcher and the three downloader windows (CustomTkinter)
+downloader.py   Spotify API, yt-dlp logic, task managers for all three sources
+converter.py    FFmpeg discovery and metadata embedding via mutagen
+config.py       Version, formats, colors, translations, configuration file
+assets.py       SVG to icon rendering for the platform logos
+build.py        Fully automated build: PyInstaller plus Inno Setup
 ```
 
-Details dazu in [[Architektur]].
+Details in [[Architecture]].
 
 ---
 
-## Rechtlicher Hinweis
+## Legal notice
 
-Die Anwendung ist für den privaten Gebrauch mit Inhalten gedacht, für die du die
-entsprechenden Rechte besitzt. Die Nutzungsbedingungen von Spotify, YouTube und TikTok
-sowie das geltende Urheberrecht sind zu beachten.
+This application is intended for personal use with content you have the right to
+download. Respect the terms of service of Spotify, YouTube and TikTok as well as
+applicable copyright law.

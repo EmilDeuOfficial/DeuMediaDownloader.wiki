@@ -1,20 +1,20 @@
-### [[Startseite|Home]]
+### [[Home]]
 
-**Für Nutzer**
+**For users**
 - [[Installation]]
-- [[Erste Schritte|Erste-Schritte]]
-- [[Spotify-Downloader]]
-- [[YouTube-Downloader]]
-- [[TikTok-Downloader]]
-- [[Formate und Qualität|Formate-und-Qualitaet]]
-- [[Dateinamen-Templates]]
-- [[Einstellungen]]
-- [[Fehlerbehebung]]
+- [[Getting Started|Getting-Started]]
+- [[Spotify Downloader|Spotify-Downloader]]
+- [[YouTube Downloader|YouTube-Downloader]]
+- [[TikTok Downloader|TikTok-Downloader]]
+- [[Formats and Quality|Formats-and-Quality]]
+- [[Filename Templates|Filename-Templates]]
+- [[Settings]]
+- [[Troubleshooting]]
 - [[FAQ]]
 
-**Für Entwickler**
-- [[Architektur]]
-- [[Build und Release|Build-und-Release]]
+**For developers**
+- [[Architecture]]
+- [[Build and Release|Build-and-Release]]
 - [[Changelog]]
 
 ---

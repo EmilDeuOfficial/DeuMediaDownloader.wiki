@@ -1,48 +1,47 @@
 # Installation
 
-Es gibt zwei Wege: den fertigen Installer (empfohlen) oder die manuelle Installation
-aus dem Quellcode.
+There are two ways to install: the prebuilt installer (recommended) or a manual
+install from source.
 
 ---
 
-## Systemvoraussetzungen
+## System requirements
 
-| Anforderung | Wert |
+| Requirement | Value |
 |---|---|
-| Betriebssystem | Windows 10 oder Windows 11 (64 Bit) |
-| FFmpeg | Wird vom Installer automatisch eingerichtet |
-| Python | Nur bei manueller Installation, ab Version 3.10 |
-| Spotify-Entwicklerkonto | Nur für den Spotify-Downloader, kostenlos |
+| Operating system | Windows 10 or Windows 11 (64 bit) |
+| FFmpeg | Set up automatically by the installer |
+| Python | Only for a manual install, version 3.10 or newer |
+| Spotify developer account | Only for the Spotify downloader, free of charge |
 
-Der Installer setzt `MinVersion=10.0`, ältere Windows-Versionen werden abgelehnt.
+The installer sets `MinVersion=10.0`, so older Windows versions are rejected.
 
 ---
 
-## Variante 1: Installer (empfohlen)
+## Option 1: Installer (recommended)
 
-1. Auf der [Releases-Seite](https://github.com/EmilDeuOfficial/DeuMediaDownloader/releases)
-   die Datei `DeuMediaDownloader_Setup.exe` der neuesten Version herunterladen.
-2. Setup ausführen. Die Installation benötigt Administratorrechte, da nach
-   `C:\Program Files\DeuMediaDownloader` installiert wird.
-3. Setup-Sprache wählen. Die Auswahl bestimmt gleichzeitig die Sprache der App,
-   sie wird nach `%USERPROFILE%\.spotify_downloader\language` geschrieben
-   (`de` oder `en`).
-4. Optional das Desktop-Symbol anhaken.
-5. Am Ende prüft das Setup, ob FFmpeg vorhanden ist. Fehlt es, wird es automatisch
-   per `winget install yt-dlp.FFmpeg` nachinstalliert.
+1. Download `DeuMediaDownloader_Setup.exe` for the latest version from the
+   [Releases page](https://github.com/EmilDeuOfficial/DeuMediaDownloader/releases).
+2. Run the setup. It requires administrator rights because it installs into
+   `C:\Program Files\DeuMediaDownloader`.
+3. Choose the setup language. This choice also sets the app language, it is written to
+   `%USERPROFILE%\.spotify_downloader\language` as `de` or `en`.
+4. Optionally tick the desktop icon.
+5. At the end the setup checks whether FFmpeg is present. If it is missing, FFmpeg is
+   installed automatically via `winget install yt-dlp.FFmpeg`.
 
-Der Installer legt an:
+The installer creates:
 
-| Ort | Inhalt |
+| Location | Contents |
 |---|---|
-| `C:\Program Files\DeuMediaDownloader\` | `DeuMediaDownloader.exe` und Uninstaller |
-| Startmenü-Gruppe `DeuMediaDownloader` | Verknüpfung und Uninstall-Eintrag |
-| Desktop | Verknüpfung, falls angehakt |
-| `%USERPROFILE%\.spotify_downloader\` | Sprachdatei, später Konfiguration und Token-Cache |
+| `C:\Program Files\DeuMediaDownloader\` | `DeuMediaDownloader.exe` and the uninstaller |
+| Start menu group `DeuMediaDownloader` | Shortcut and uninstall entry |
+| Desktop | Shortcut, if selected |
+| `%USERPROFILE%\.spotify_downloader\` | Language file, later configuration and token cache |
 
 ---
 
-## Variante 2: Manuell aus dem Quellcode
+## Option 2: Manual install from source
 
 ```bash
 git clone https://github.com/EmilDeuOfficial/DeuMediaDownloader.git
@@ -51,58 +50,57 @@ pip install -r requirements.txt
 python main.py
 ```
 
-Abhängigkeiten laut `requirements.txt`:
+Dependencies from `requirements.txt`:
 
-| Paket | Zweck |
+| Package | Purpose |
 |---|---|
-| `customtkinter` | Oberfläche |
-| `spotipy` | Spotify-Web-API |
-| `yt-dlp` | Download-Kern für alle drei Quellen |
-| `mutagen` | Metadaten und Cover einbetten |
-| `requests` | Cover-Bilder herunterladen |
-| `Pillow` | Bildverarbeitung für Icons |
-| `aggdraw` | Antialiasing beim SVG-Rendering der Logos |
+| `customtkinter` | User interface |
+| `spotipy` | Spotify Web API |
+| `yt-dlp` | Download core for all three sources |
+| `mutagen` | Embedding metadata and cover art |
+| `requests` | Downloading cover images |
+| `Pillow` | Image processing for icons |
+| `aggdraw` | Antialiasing during SVG rendering of the logos |
 
-`main.py` prüft beim Start, ob `customtkinter`, `spotipy`, `yt_dlp`, `mutagen` und
-`requests` importierbar sind. Fehlt etwas, erscheint ein Dialog mit dem passenden
-`pip install`-Befehl und die App beendet sich. In der kompilierten EXE entfällt
-diese Prüfung, da alle Pakete eingebettet sind.
+On startup `main.py` checks whether `customtkinter`, `spotipy`, `yt_dlp`, `mutagen` and
+`requests` can be imported. If something is missing, a dialog shows the matching
+`pip install` command and the app exits. In the compiled EXE this check is skipped
+because all packages are bundled.
 
 ---
 
 ## FFmpeg
 
-FFmpeg wird für Formatkonvertierung, das Einbetten von Thumbnails und Untertiteln
-sowie für die Lautstärke-Normalisierung gebraucht. Ohne FFmpeg lädt die App nur
-das Rohformat der Quelle herunter.
+FFmpeg is needed for format conversion, embedding thumbnails and subtitles, and for
+loudness normalization. Without FFmpeg the app only downloads the raw source format.
 
-### Automatisch
+### Automatic
 
-Der Installer erledigt das. Manuell nachträglich:
+The installer handles this. To do it manually afterwards:
 
 ```bash
 winget install yt-dlp.FFmpeg
 ```
 
-### Manuell
+### Manual
 
-Archiv von [ffmpeg.org](https://ffmpeg.org/download.html) herunterladen, entpacken
-und den `bin`-Ordner in die `PATH`-Umgebungsvariable eintragen.
+Download an archive from [ffmpeg.org](https://ffmpeg.org/download.html), extract it and
+add the `bin` folder to your `PATH` environment variable.
 
-### Wo die App sucht
+### Where the app looks
 
-`converter.find_ffmpeg()` sucht in dieser Reihenfolge:
+`converter.find_ffmpeg()` searches in this order:
 
-1. `shutil.which("ffmpeg")`, also alles im `PATH`
-2. `%LOCALAPPDATA%\Microsoft\WinGet\Packages\` nach Ordnern, die `ffmpeg` im Namen
-   tragen, inklusive rekursiver Suche nach `ffmpeg.exe`
+1. `shutil.which("ffmpeg")`, so anything on the `PATH`
+2. `%LOCALAPPDATA%\Microsoft\WinGet\Packages\` for folders containing `ffmpeg` in their
+   name, including a recursive search for `ffmpeg.exe`
 3. `C:\ffmpeg\bin\ffmpeg.exe`
 4. `C:\Program Files\ffmpeg\bin\ffmpeg.exe`
 5. `C:\Program Files (x86)\ffmpeg\bin\ffmpeg.exe`
 
-Eine winget-Installation wird also auch dann gefunden, wenn sie nicht im `PATH` steht.
+A winget installation is therefore found even when it is not on the `PATH`.
 
-### Prüfen
+### Verify
 
 ```bash
 ffmpeg -version
@@ -110,21 +108,21 @@ ffmpeg -version
 
 ---
 
-## Deinstallation
+## Uninstalling
 
-Drei Wege:
+Three ways:
 
-1. **In der App**: Einstellungen öffnen, Reiter beziehungsweise Abschnitt
-   "Deinstallation & Bereinigung". Dort gibt es drei Aktionen:
-   - Konfigurationsdaten löschen (entfernt `%USERPROFILE%\.spotify_downloader`)
-   - FFmpeg deinstallieren (`winget uninstall yt-dlp.FFmpeg`)
-   - DeuMediaDownloader deinstallieren (startet den Uninstaller und schließt die App)
-2. **Windows-Einstellungen**: Apps, Eintrag `DeuMediaDownloader`, Deinstallieren
-3. **Startmenü**: Eintrag "Uninstall DeuMediaDownloader"
+1. **In the app**: open the settings and go to the "Uninstall & Cleanup" section.
+   Three actions are available there:
+   - Clear config data (removes `%USERPROFILE%\.spotify_downloader`)
+   - Uninstall FFmpeg (`winget uninstall yt-dlp.FFmpeg`)
+   - Uninstall DeuMediaDownloader (runs the uninstaller and closes the app)
+2. **Windows Settings**: Apps, entry `DeuMediaDownloader`, Uninstall
+3. **Start menu**: entry "Uninstall DeuMediaDownloader"
 
-Der Uninstaller entfernt am Ende zusätzlich FFmpeg per winget und löscht den
-Datenordner `%USERPROFILE%\.spotify_downloader` vollständig.
+At the end the uninstaller additionally removes FFmpeg via winget and deletes the data
+folder `%USERPROFILE%\.spotify_downloader` completely.
 
 ---
 
-Weiter mit [[Erste Schritte|Erste-Schritte]].
+Continue with [[Getting Started|Getting-Started]].

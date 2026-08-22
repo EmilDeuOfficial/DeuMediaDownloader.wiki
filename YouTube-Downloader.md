@@ -1,141 +1,139 @@
-# YouTube-Downloader
+# YouTube Downloader
 
-Lädt Einzelvideos und komplette Playlisten, wahlweise als Audio oder als Video.
-Keine Zugangsdaten nötig, der Downloader ist sofort einsatzbereit.
+Downloads single videos and complete playlists, either as audio or as video.
+No credentials required, this downloader works out of the box.
 
 ---
 
-## Oberfläche
+## Interface
 
-Gegenüber dem Spotify-Fenster gibt es eine zusätzliche Zeile mit einem Umschalter:
+Compared to the Spotify window there is an extra row with a toggle:
 
 ```
-Typ  [ ♪ Audio ][ ▶ Video ]     Format [MP3 (256 kbps)]
-Speichern in [...................] [Durchsuchen]      [Herunterladen]
+Type  [ Audio ][ Video ]        Format [MP3 (256 kbps)]
+Save to [.......................] [Browse]        [Download]
 ```
 
-Der Umschalter bestimmt, welche Formatliste im Dropdown erscheint. Beide Zustände merken
-sich getrennt das zuletzt gewählte Format (`yt_format_audio` und `yt_format_video`), sodass
-ein Wechsel zwischen Audio und Video die jeweilige Auswahl nicht verliert.
+The toggle decides which format list appears in the dropdown. Both states remember their
+last selected format separately (`yt_format_audio` and `yt_format_video`), so switching
+between audio and video does not lose either choice.
 
-Fenstergröße und -position werden in `yt_win_geo` gespeichert.
+Window size and position are stored in `yt_win_geo`.
 
 ---
 
-## Unterstützte URLs
+## Supported URLs
 
-| Typ | Beispiel | Verhalten |
+| Type | Example | Behavior |
 |---|---|---|
-| Einzelvideo | `https://www.youtube.com/watch?v=ID` | Ein Eintrag |
-| Kurzlink | `https://youtu.be/ID` | Ein Eintrag |
-| Playlist | `https://www.youtube.com/playlist?list=ID` | Alle Videos werden eingereiht |
-| Video in Playlist | `.../watch?v=ID&list=...` | Nur das eine Video |
+| Single video | `https://www.youtube.com/watch?v=ID` | One entry |
+| Short link | `https://youtu.be/ID` | One entry |
+| Playlist | `https://www.youtube.com/playlist?list=ID` | All videos are queued |
+| Video inside a playlist | `.../watch?v=ID&list=...` | Only that one video |
 
-Der letzte Fall ist bewusst so gelöst: Enthält die URL sowohl `watch?v=` als auch `list=`,
-entfernt die App die Parameter `list` und `index` und lädt ausschließlich das gemeinte Video.
-Wer die ganze Playlist möchte, verwendet die reine `playlist?list=`-URL.
-
----
-
-## Audio-Modus
-
-Es wird `bestaudio/best` geladen und anschließend per FFmpeg in das gewählte Format
-umgewandelt. Zur Auswahl stehen MP3 in vier Bitraten, AAC, OGG Vorbis und WAV,
-siehe [[Formate und Qualität|Formate-und-Qualitaet]].
-
-Ist "Thumbnail einbetten" aktiv, wird das Videovorschaubild geladen und als Cover in die
-Audiodatei geschrieben.
+The last case is deliberate: if the URL contains both `watch?v=` and `list=`, the app
+strips the `list` and `index` parameters and downloads only the intended video. To get
+the whole playlist, use the plain `playlist?list=` URL.
 
 ---
 
-## Video-Modus
+## Audio mode
 
-| Format | Auflösung | yt-dlp-Selektor (verkürzt) |
+`bestaudio/best` is downloaded and then converted with FFmpeg to the selected format.
+Available are MP3 in four bitrates, AAC, OGG Vorbis and WAV, see
+[[Formats and Quality|Formats-and-Quality]].
+
+With "Embed Thumbnail" enabled the video thumbnail is fetched and written into the audio
+file as cover art.
+
+---
+
+## Video mode
+
+| Format | Resolution | yt-dlp selector (shortened) |
 |---|---|---|
-| MP4 (1080p) | bis 1080p | `bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]` |
-| MP4 (720p) | bis 720p | `bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]` |
-| MP4 (480p) | bis 480p | `bestvideo[height<=480][ext=mp4]+bestaudio[ext=m4a]` |
-| MP4 (360p) | bis 360p | `bestvideo[height<=360][ext=mp4]+bestaudio[ext=m4a]` |
-| MKV (Best) | maximal verfügbar | `bestvideo+bestaudio/best` |
-| WebM (Best) | maximal verfügbar | `bestvideo[ext=webm]+bestaudio[ext=webm]` |
+| MP4 (1080p) | up to 1080p | `bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]` |
+| MP4 (720p) | up to 720p | `bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]` |
+| MP4 (480p) | up to 480p | `bestvideo[height<=480][ext=mp4]+bestaudio[ext=m4a]` |
+| MP4 (360p) | up to 360p | `bestvideo[height<=360][ext=mp4]+bestaudio[ext=m4a]` |
+| MKV (Best) | highest available | `bestvideo+bestaudio/best` |
+| WebM (Best) | highest available | `bestvideo[ext=webm]+bestaudio[ext=webm]` |
 
-Die Angaben sind Obergrenzen. Bietet ein Video nur 720p an, liefert auch die
-1080p-Auswahl 720p. Jeder Selektor hat eine Rückfallkette, falls die bevorzugte
-Kombination nicht existiert.
+These values are upper bounds. If a video only offers 720p, the 1080p choice also yields
+720p. Every selector has a fallback chain in case the preferred combination does not
+exist.
 
-**MKV (Best)** nimmt schlicht das beste verfügbare Video plus die beste Tonspur,
-also gegebenenfalls auch 1440p oder 2160p.
+**MKV (Best)** simply takes the best available video plus the best audio track, so
+possibly 1440p or 2160p as well.
 
 ---
 
-## Zusatzfunktionen
+## Extra features
 
 ### SponsorBlock
 
-Ist die Option aktiv, werden Segmente dieser Kategorien automatisch entfernt:
+With the option enabled, segments of these categories are removed automatically:
 
-| Kategorie | Was das ist |
+| Category | What it covers |
 |---|---|
-| `sponsor` | Bezahlte Werbung |
-| `selfpromo` | Eigenwerbung des Kanals |
-| `interaction` | Aufrufe zu Abo, Like und Glocke |
-| `intro` | Intro-Animation ohne Inhalt |
-| `outro` | Abspann und Endcards |
+| `sponsor` | Paid advertising |
+| `selfpromo` | The channel promoting itself |
+| `interaction` | Calls to subscribe, like and hit the bell |
+| `intro` | Intro animation without content |
+| `outro` | End cards and closing credits |
 
-Die Daten stammen aus der SponsorBlock-Community-Datenbank. Für Videos ohne Einträge
-passiert nichts. Technisch werden die Postprozessoren `SponsorBlock` und `ModifyChapters`
-eingesetzt, die Segmente werden also wirklich aus der Datei geschnitten.
+The data comes from the SponsorBlock community database. Videos without entries are left
+untouched. Technically the `SponsorBlock` and `ModifyChapters` postprocessors are used, so
+the segments are genuinely cut out of the file.
 
-### Untertitel
+### Subtitles
 
-Ist "Untertitel herunterladen & einbetten" aktiv, lädt yt-dlp die Untertitel in den unter
-"Sprachen" angegebenen Sprachen und bettet sie über `FFmpegEmbedSubtitle` in die Datei ein.
-Das Sprachfeld akzeptiert eine kommagetrennte Liste, zum Beispiel `de, en`. Ist die Option
-aus, ist das Feld ausgegraut.
+With "Download & Embed Subtitles" enabled, yt-dlp fetches subtitles in the languages given
+under "Languages" and embeds them via `FFmpegEmbedSubtitle`. The language field accepts a
+comma separated list, for example `de, en`. When the option is off, the field is greyed out.
 
-Der Einbettungsschritt braucht FFmpeg. Bei Audioformaten ist Untertitel-Einbettung nur
-begrenzt sinnvoll, die Option zielt auf den Video-Modus.
+The embedding step needs FFmpeg. For audio formats subtitle embedding is of limited use,
+the option targets video mode.
 
-### Geschwindigkeitsbegrenzung
+### Speed limit
 
-| Auswahl | Wert |
+| Selection | Value |
 |---|---|
-| Kein Limit | keine Drosselung |
-| 1 MB/s | 1.048.576 Byte pro Sekunde |
-| 5 MB/s | 5.242.880 Byte pro Sekunde |
-| 10 MB/s | 10.485.760 Byte pro Sekunde |
-| 50 MB/s | 52.428.800 Byte pro Sekunde |
+| No limit | no throttling |
+| 1 MB/s | 1,048,576 bytes per second |
+| 5 MB/s | 5,242,880 bytes per second |
+| 10 MB/s | 10,485,760 bytes per second |
+| 50 MB/s | 52,428,800 bytes per second |
 
-Nützlich, wenn parallel gearbeitet oder gestreamt wird und der Download nicht die ganze
-Leitung belegen soll. Das Limit gilt pro Download, bei zwei parallelen Downloads also
-doppelt.
+Useful when you are working or streaming at the same time and the download should not
+consume the whole connection. The limit applies per download, so with two parallel
+downloads the total is twice the value.
 
 ---
 
-## Einstellungen des YouTube-Downloaders
+## YouTube downloader settings
 
-| Abschnitt | Option | Voreinstellung |
+| Section | Option | Default |
 |---|---|---|
-| Downloads | Parallele Downloads | 2 |
-| Dateiname | Namensschema | `{title}` |
-| Medienverarbeitung | Thumbnail einbetten | an |
-| Medienverarbeitung | Werbung überspringen (SponsorBlock) | aus |
-| Untertitel | Untertitel herunterladen & einbetten | aus |
-| Untertitel | Sprachen | `en` |
-| Netzwerk | Geschwindigkeitsbegrenzung | Kein Limit |
-| Netzwerk | Ordner nach Fertigstellung öffnen | an |
+| Downloads | Parallel Downloads | 2 |
+| Filename | Naming scheme | `{title}` |
+| Media Processing | Embed Thumbnail | on |
+| Media Processing | Skip Sponsors (SponsorBlock) | off |
+| Subtitles | Download & Embed Subtitles | off |
+| Subtitles | Languages | `en` |
+| Network | Speed Limit | No limit |
+| Network | Open Folder When Done | on |
 
-Dazu der Abschnitt "Deinstallation & Bereinigung", identisch zum Spotify-Fenster.
+Plus the "Uninstall & Cleanup" section, identical to the Spotify window.
 
 ---
 
-## Besonderheiten
+## Notable behavior
 
-- **Übersprungene Dateien**: Existiert die Zieldatei bereits, wird der Eintrag sofort als
-  fertig markiert. Anders als bei Spotify ist das hier nicht abschaltbar.
-- **Playlist-Auflösung**: Playlisten werden flach ausgelesen (`extract_flat`), das geht
-  schnell auch bei mehreren hundert Videos. Die vollständigen Informationen holt yt-dlp
-  erst beim eigentlichen Download.
-- **Künstlererkennung**: Enthält der Videotitel ein `" - "`, wird der Teil davor als
-  Künstler und der Teil dahinter als Titel behandelt. Das macht Schemata wie
-  `{artist} - {title}` auch bei YouTube nutzbar.
+- **Skipped files**: if the target file already exists, the entry is marked as done
+  immediately. Unlike Spotify, this cannot be turned off here.
+- **Playlist resolution**: playlists are read flat (`extract_flat`), which is fast even for
+  several hundred videos. yt-dlp fetches the full information only at download time.
+- **Artist detection**: if the video title contains `" - "`, the part before it is treated
+  as the artist and the part after it as the title. This makes schemes such as
+  `{artist} - {title}` usable on YouTube too.

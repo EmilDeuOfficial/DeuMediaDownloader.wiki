@@ -1,3 +1,3 @@
-DeuMediaDownloader - nur für den privaten Gebrauch mit Inhalten, für die die
-entsprechenden Rechte vorliegen. Die Nutzungsbedingungen von Spotify, YouTube und
-TikTok sowie das geltende Urheberrecht sind zu beachten.
+DeuMediaDownloader - for personal use only, with content you have the right to download.
+Respect the terms of service of Spotify, YouTube and TikTok as well as applicable
+copyright law.

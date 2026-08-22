@@ -1,111 +1,109 @@
 # Changelog
 
-Zusammenfassung der Versionsgeschichte. Die vollständigen Release-Notes stehen auf der
-[Releases-Seite](https://github.com/EmilDeuOfficial/DeuMediaDownloader/releases).
+Summary of the version history. Full release notes are on the
+[Releases page](https://github.com/EmilDeuOfficial/DeuMediaDownloader/releases).
 
 ---
 
-## v1.5.x - Feinschliff, Formate und Umbenennung
+## v1.5.x - Polish, formats and rename
 
-| Version | Änderung |
+| Version | Change |
 |---|---|
-| v1.5.11 | Fehlende Abhängigkeiten im Build-Artefakt ergänzt (`requests`, `mutagen` und weitere) |
-| v1.5.10 | Dialog "Missing Dependencies" erschien fälschlich in der kompilierten EXE |
-| v1.5.9 | Spotify-Download ignorierte das gewählte Format und lieferte WebM statt MP3 oder WAV |
-| v1.5.8 | App von DeuDownloader in **DeuMediaDownloader** umbenannt |
-| v1.5.7 | "Ordner nach Fertigstellung öffnen" auch für YouTube und TikTok |
-| v1.5.6 | Geschwindigkeitsbegrenzung in den YouTube-Einstellungen in Fensterfarbe statt Grün |
-| v1.5.5 | Dateiname-Einstellung als eigener Abschnitt in den YouTube- und TikTok-Einstellungen |
-| v1.5.4 | FFmpeg-Statusanzeige aus allen Downloadern entfernt |
-| v1.5.3 | Pipe und Doppelpunkt bleiben als Unicode-Zwillinge im Dateinamen erhalten |
-| v1.5.2 | Sonderzeichen in Dateinamen und abgeschnittenes letztes Zeichen behoben |
-| v1.5.1 | Qualitätsangabe bei MP3 und AAC in Klammern, Video-Codec-Angabe entfernt |
-| v1.5.0 | Qualitätsangaben in Klammern bei allen Formaten |
+| v1.5.11 | Added missing dependencies to the build artifact (`requests`, `mutagen` and others) |
+| v1.5.10 | The "Missing Dependencies" dialog wrongly appeared in the compiled EXE |
+| v1.5.9 | Spotify downloads ignored the selected format and produced WebM instead of MP3 or WAV |
+| v1.5.8 | App renamed from DeuDownloader to **DeuMediaDownloader** |
+| v1.5.7 | "Open Folder When Done" for YouTube and TikTok as well |
+| v1.5.6 | Speed limit in the YouTube settings now uses the window color instead of green |
+| v1.5.5 | Filename setting as its own section in the YouTube and TikTok settings |
+| v1.5.4 | Removed the FFmpeg status indicator from all downloaders |
+| v1.5.3 | Pipe and colon are preserved as Unicode lookalikes in filenames |
+| v1.5.2 | Fixed special characters in filenames and a truncated last character |
+| v1.5.1 | Quality shown in parentheses for MP3 and AAC, video codec label removed |
+| v1.5.0 | Quality values in parentheses for all formats |
 
 ---
 
-## v1.4.x - Fensterverhalten und Darstellung
+## v1.4.x - Window behavior and rendering
 
-| Version | Änderung |
+| Version | Change |
 |---|---|
-| v1.4.8 | Text des Download-Knopfes vertikal zentriert |
-| v1.4.7 | Scroll-Ghosting in den Einstellungen behoben |
-| v1.4.6 | Einstellungsfenster lädt ebenfalls sofort |
-| v1.4.5 | Fenster erscheint ohne sichtbares Laden der Elemente |
-| v1.4.4 | Fenster erscheint sofort vollständig, Alpha statt `withdraw` |
-| v1.4.3 | Fenster lädt ohne sichtbare Verzögerung |
-| v1.4.2 | Taskleisten-Icon stimmt mit dem Anwendungssymbol überein |
-| v1.4.1 | Fenster startet im Vordergrund und merkt sich die Desktop-Position |
-| v1.4.0 | Anwendungssymbol über aggdraw aus der originalen SVG gerendert |
+| v1.4.8 | Download button text vertically centered |
+| v1.4.7 | Fixed scroll ghosting in the settings |
+| v1.4.6 | The settings window now also loads instantly |
+| v1.4.5 | Window appears without visibly loading its elements |
+| v1.4.4 | Window appears fully at once, alpha instead of `withdraw` |
+| v1.4.3 | Window loads without a visible delay |
+| v1.4.2 | Taskbar icon now matches the application icon |
+| v1.4.1 | Window starts in the foreground and remembers its desktop position |
+| v1.4.0 | Application icon rendered from the original SVG via aggdraw |
 
-> Zum Scroll-Ghosting waren mehrere Anläufe nötig. Zwischen v1.4.7 und v1.5.3 wurden
-> nacheinander ein `yview_scroll`-Patch, ein `yview_moveto`-Patch, ein Widget-Prerender
-> und schließlich der `yscrollcommand`-Hook mit `InvalidateRect` und `UpdateWindow`
-> versucht. Einige Versionsnummern wurden dabei doppelt vergeben. Die heute wirksame
-> Lösung ist der `yscrollcommand`-Hook.
+> Scroll ghosting took several attempts. Between v1.4.7 and v1.5.3 a `yview_scroll` patch,
+> a `yview_moveto` patch, a widget prerender and finally the `yscrollcommand` hook with
+> `InvalidateRect` and `UpdateWindow` were tried in sequence. Some version numbers were
+> assigned twice along the way. The solution in effect today is the `yscrollcommand` hook.
 
 ---
 
-## v1.3.x - Namensschemata und Anwendungssymbol
+## v1.3.x - Naming schemes and application icon
 
-| Version | Änderung |
+| Version | Change |
 |---|---|
-| v1.3.9 | Icon-Silhouette per Flood-Fill gefüllt, kein Beschneiden in der Taskleiste |
-| v1.3.8 | Anwendungssymbol mit Hintergrund, vollständig sichtbar in der Taskleiste |
-| v1.3.7 | Taskleisten-Icon, Dateiname in der Warteschlange per Schema, Icon-Abstand |
-| v1.3.6 | Neues Anwendungssymbol in Gelb, Download-Fenster-Symbol |
-| v1.3.5 | Neues Anwendungssymbol aus `app-icon.svg`, weiß auf transparent, 256 mal 256 |
-| v1.3.4 | Dropdown-Überhang korrigiert, Leerraum unten entfernt |
-| v1.3.3 | Letzter Dropdown-Eintrag auf feste Höhe fixiert |
-| v1.3.2 | Dropdown-Höhe erhöht, letzter Eintrag nicht mehr abgeschnitten |
-| v1.3.1 | Dropdown-Höhe reduziert |
-| v1.3.0 | **Dateiname-Schemata in allen drei Einstellungsdialogen** |
+| v1.3.9 | Icon silhouette flood-filled, no more clipping in the taskbar |
+| v1.3.8 | Application icon with a background, fully visible in the taskbar |
+| v1.3.7 | Taskbar icon, queue filename via the scheme, icon padding |
+| v1.3.6 | New application icon in yellow, download window symbol |
+| v1.3.5 | New application icon from `app-icon.svg`, white on transparent, 256 by 256 |
+| v1.3.4 | Fixed dropdown overhang, removed empty space at the bottom |
+| v1.3.3 | Last dropdown entry pinned to a fixed height |
+| v1.3.2 | Increased dropdown height, last entry no longer cut off |
+| v1.3.1 | Reduced dropdown height |
+| v1.3.0 | **Filename schemes in all three settings dialogs** |
 
 ---
 
-## v1.2.x - Trennung der Downloader und bessere Treffer
+## v1.2.x - Separating the downloaders and better matches
 
-| Version | Änderung |
+| Version | Change |
 |---|---|
-| v1.2.4 | **Spotify sucht das beste YouTube-Ergebnis per Laufzeitvergleich** |
-| v1.2.3 | `YouTubeClient` wiederhergestellt |
-| v1.2.2 | Alle drei Downloader vollständig voneinander getrennt |
-| v1.2.1 | Spotify-Suche auf Einzelsuche korrigiert |
-| v1.2.0 | TikTok-Einstellungen, Korrekturen an Warteschlange, Dropdown und Spotify |
+| v1.2.4 | **Spotify finds the best YouTube result by duration comparison** |
+| v1.2.3 | Restored `YouTubeClient` |
+| v1.2.2 | All three downloaders fully separated from each other |
+| v1.2.1 | Corrected the Spotify search to a single-result search |
+| v1.2.0 | TikTok settings, fixes for the queue, the dropdown and Spotify |
 
-Die Laufzeitanalyse aus v1.2.4 ist bis heute der wichtigste Baustein für korrekte
-Treffer beim Spotify-Download.
+The duration analysis from v1.2.4 is still the most important building block for correct
+matches in Spotify downloads.
 
 ---
 
 ## v1.1.x - TikTok
 
-| Version | Änderung |
+| Version | Change |
 |---|---|
-| v1.1.6 | Format-Dropdown in der jeweiligen Fensterfarbe |
-| v1.1.5 | Einheitliche Farbgebung pro Downloader-Fenster |
-| v1.1.4 | TikTok-Dateiname nutzt das Uploaddatum statt der Video-ID |
-| v1.1.3 | TikTok-Dateiname aus der Videobeschreibung statt der Video-ID |
-| v1.1.2 | Launcher-Karten nicht mehr abgeschnitten, TikTok-Abstand korrigiert |
-| v1.1.1 | SVG-Renderer des TikTok-Icons für relative Pfadbefehle erweitert |
-| v1.1.0 | **TikTok-Downloader hinzugefügt** |
+| v1.1.6 | Format dropdown in the respective window color |
+| v1.1.5 | Consistent colors per downloader window |
+| v1.1.4 | TikTok filename uses the upload date instead of the video ID |
+| v1.1.3 | TikTok filename from the video caption instead of the video ID |
+| v1.1.2 | Launcher cards no longer cut off, TikTok spacing corrected |
+| v1.1.1 | Extended the TikTok icon SVG renderer for relative path commands |
+| v1.1.0 | **TikTok downloader added** |
 
 ---
 
-## v1.0.0 - Erstveröffentlichung
+## v1.0.0 - Initial release
 
-Erste Fassung mit Spotify- und YouTube-Downloader, Launcher, Warteschlange mit
-Fortschrittsanzeige, Protokollbereich, Formatauswahl, Metadaten-Einbettung und
-Inno-Setup-Installer.
+First version with the Spotify and YouTube downloaders, launcher, queue with progress
+display, log panel, format selection, metadata embedding and an Inno Setup installer.
 
 ---
 
-## Versionsschema
+## Versioning scheme
 
-| Änderungsart | Beispiel |
+| Kind of change | Example |
 |---|---|
-| Patch, also Bugfix oder kleine Anpassung | 1.5.11 wird zu 1.5.12 |
-| Minor, also neues Feature | 1.5.11 wird zu 1.6.0 |
-| Major, also Breaking Change | 1.5.11 wird zu 2.0.0 |
+| Patch, meaning a bugfix or small adjustment | 1.5.11 becomes 1.5.12 |
+| Minor, meaning a new feature | 1.5.11 becomes 1.6.0 |
+| Major, meaning a breaking change | 1.5.11 becomes 2.0.0 |
 
-Details zum Release-Prozess in [[Build und Release|Build-und-Release]].
+Details on the release process are in [[Build and Release|Build-and-Release]].

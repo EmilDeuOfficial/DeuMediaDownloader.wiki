@@ -1,146 +1,148 @@
-# Spotify-Downloader
+# Spotify Downloader
 
-Lädt einzelne Tracks, komplette Playlisten und Alben. Die Metadaten kommen aus der
-offiziellen Spotify-Web-API, die Audiodaten aus der besten passenden YouTube-Quelle.
-
----
-
-## Voraussetzung
-
-Einmalig Client ID und Client Secret hinterlegen, siehe [[Erste Schritte|Erste-Schritte]].
-Ohne Zugangsdaten bleibt der Downloader nutzbar für YouTube-URLs, für Spotify-URLs erscheint
-der Hinweis "API-Zugangsdaten erforderlich".
+Downloads single tracks, complete playlists and albums. Metadata comes from the official
+Spotify Web API, the audio from the best matching YouTube source.
 
 ---
 
-## Oberfläche
+## Prerequisite
+
+Enter your Client ID and Client Secret once, see [[Getting Started|Getting-Started]].
+Without credentials the downloader still works for YouTube URLs, but Spotify URLs show
+the "API Credentials Required" message.
+
+---
+
+## Interface
 
 ```
-+--------------------------------------------------------------+
-| DeuMediaDownloader  v1.5.11                    [Zahnrad] [_][#][X] |
-+--------------------------------------------------------------+
-| Spotify URL  [......................] [Einfügen] [Löschen]   |
-+--------------------------------------------------------------+
-| Format [MP3 (320 kbps)]  Speichern in [...] [Durchsuchen] [Herunterladen] |
-+--------------------------------------------------------------+
-| Download-Warteschlange  (3)                    [Erledigte leeren] |
-|   Titel - Künstler                     [========--] Lädt...  |
-+--------------------------------------------------------------+
-| Protokoll                                            [Löschen] |
-+--------------------------------------------------------------+
++------------------------------------------------------------------+
+| DeuMediaDownloader  v1.5.11                    [gear] [_][#][X]  |
++------------------------------------------------------------------+
+| Spotify URL  [.........................] [Paste] [Clear]         |
++------------------------------------------------------------------+
+| Format [MP3 (320 kbps)]  Save to [...] [Browse]  [Download]      |
++------------------------------------------------------------------+
+| Download Queue  (3)                              [Clear Done]    |
+|   Title - Artist                     [========--] Downloading    |
++------------------------------------------------------------------+
+| Log                                                    [Clear]   |
++------------------------------------------------------------------+
 ```
 
-Das Fenster ist rahmenlos gezeichnet, mit eigener Titelleiste. Es lässt sich ziehen,
-minimieren und per Doppelklick auf die Titelleiste maximieren. Größe und Position werden
-in `sp_win_geo` gespeichert und beim nächsten Start wiederhergestellt.
+The window is drawn without a system frame and has its own title bar. It can be dragged,
+minimized and maximized by double-clicking the title bar. Size and position are stored in
+`sp_win_geo` and restored on the next start.
 
 ---
 
-## Unterstützte URLs
+## Supported URLs
 
-| Typ | Muster |
+| Type | Pattern |
 |---|---|
-| Track | `https://open.spotify.com/track/{id}` oder `spotify:track:{id}` |
-| Playlist | `https://open.spotify.com/playlist/{id}` oder `spotify:playlist:{id}` |
-| Album | `https://open.spotify.com/album/{id}` oder `spotify:album:{id}` |
-| YouTube | Wird ebenfalls erkannt und über den YouTube-Pfad geladen |
+| Track | `https://open.spotify.com/track/{id}` or `spotify:track:{id}` |
+| Playlist | `https://open.spotify.com/playlist/{id}` or `spotify:playlist:{id}` |
+| Album | `https://open.spotify.com/album/{id}` or `spotify:album:{id}` |
+| YouTube | Also recognized and handled through the YouTube path |
 
-Playlisten und Alben werden vollständig durchgeblättert, auch über die API-Seitengrenze
-von 100 Einträgen hinaus. Podcast-Episoden in Playlisten werden übersprungen.
-
----
-
-## Ablauf eines Downloads
-
-1. **URL auflösen**
-   Die App erkennt Track, Playlist oder Album und holt für jeden Titel:
-   Titel, Künstler (alle, kommagetrennt), Album, Cover-URL, Laufzeit in Millisekunden
-   und Erscheinungsjahr.
-
-2. **Warteschlange füllen**
-   Jeder Titel wird ein eigener `DownloadTask` mit einer eigenen UUID.
-
-3. **Bereits vorhanden?**
-   Ist "Vorhandene Dateien überspringen" aktiv und die Zieldatei existiert schon,
-   wird der Eintrag sofort als fertig markiert.
-
-4. **Suchen**
-   Es werden fünf YouTube-Treffer für `Künstler - Titel` abgefragt und derjenige gewählt,
-   dessen Laufzeit der Spotify-Laufzeit am nächsten kommt. Das reduziert Fehltreffer wie
-   Live-Versionen, Remixe oder Videos mit langem Intro deutlich. Liefert die Suche nichts,
-   fällt die App auf `ytsearch1:` zurück.
-
-5. **Herunterladen**
-   yt-dlp lädt mit `bestaudio/best`. Der Fortschrittsbalken deckt dabei 0 bis 80 Prozent ab.
-
-6. **Konvertieren**
-   FFmpeg wandelt über den `FFmpegExtractAudio`-Postprozessor in das gewählte Format
-   und die gewählte Bitrate. Ist "Audio normalisieren" aktiv, kommt zusätzlich der
-   `loudnorm`-Filter zum Einsatz. Fortschritt 80 bis 90 Prozent.
-
-7. **Metadaten einbetten**
-   mutagen schreibt Titel, Künstler, Album und Jahr. Ist "Cover einbetten" aktiv, wird
-   das Albumcover über `requests` geladen und mit eingebettet. Fortschritt 90 bis 100 Prozent.
-
-8. **Fertig**
-   Ist "Ordner nach Fertigstellung öffnen" aktiv und sind alle Einträge der Warteschlange
-   abgeschlossen oder fehlgeschlagen, öffnet sich der Zielordner im Explorer.
+Playlists and albums are paged through completely, past the API page limit of 100 entries.
+Podcast episodes inside playlists are skipped.
 
 ---
 
-## Warum YouTube als Audioquelle?
+## How a download runs
 
-Spotify liefert über die API ausschließlich Metadaten, keine Audiodaten. Die App holt sich
-deshalb die Metadaten von Spotify und die Tonspur von YouTube Music. Das hat eine praktische
-Konsequenz: Die Quelle liefert maximal etwa 256 kbps AAC beziehungsweise Opus. Ein
-verlustfreies Format wie FLAC wäre dadurch nur ein aufgeblähtes Transkodat und ist bewusst
-nicht in der Formatliste. WAV ist enthalten, weil manche Programme es als Eingabeformat
-verlangen, siehe [[Formate und Qualität|Formate-und-Qualitaet]].
+1. **Resolve the URL**
+   The app detects track, playlist or album and fetches for every entry: title, artists
+   (all of them, comma separated), album, cover URL, duration in milliseconds and release
+   year.
+
+2. **Fill the queue**
+   Each entry becomes its own `DownloadTask` with its own UUID.
+
+3. **Already present?**
+   If "Skip Existing Files" is enabled and the target file already exists, the entry is
+   marked as done immediately.
+
+4. **Searching**
+   Five YouTube results for `Artist - Title` are queried and the one whose duration is
+   closest to the Spotify duration wins. This noticeably reduces wrong matches such as
+   live versions, remixes or videos with long intros. If the search returns nothing, the
+   app falls back to a simple single-result search.
+
+5. **Downloading**
+   yt-dlp downloads using `bestaudio/best`. The progress bar covers 0 to 80 percent here.
+
+6. **Converting**
+   FFmpeg converts to the selected format and bitrate through the `FFmpegExtractAudio`
+   postprocessor. With "Normalize Audio" enabled the `loudnorm` filter is applied as well.
+   Progress 80 to 90 percent.
+
+7. **Embedding metadata**
+   mutagen writes title, artist, album and year. With "Embed Cover Art" enabled the album
+   artwork is fetched via `requests` and embedded too. Progress 90 to 100 percent.
+
+8. **Done**
+   If "Open Folder When Done" is enabled and every queue entry has finished or failed,
+   the output folder opens in Explorer.
 
 ---
 
-## Statusanzeigen
+## Why YouTube as the audio source?
 
-| Status | Bedeutung |
+The Spotify API only provides metadata, never audio data. The app therefore takes the
+metadata from Spotify and the audio track from YouTube Music. This has one practical
+consequence: the source delivers at most around 256 kbps AAC or Opus. A lossless format
+such as FLAC would only be an inflated transcode, which is why it is deliberately absent
+from the format list. WAV is included because some programs require it as an input
+format, see [[Formats and Quality|Formats-and-Quality]].
+
+---
+
+## Status values
+
+| Status | Meaning |
 |---|---|
-| In Warteschlange | Wartet auf einen freien Worker |
-| Suchen | Passendes YouTube-Ergebnis wird ermittelt |
-| Lädt | yt-dlp lädt die Audiodaten |
-| Konvertiert | FFmpeg wandelt in das Zielformat |
-| Bettet ein | mutagen schreibt Tags und Cover |
-| Fertig | Datei liegt im Zielordner |
-| Fehler | Ursache steht im Protokoll |
+| Queued | Waiting for a free worker |
+| Searching | Finding the matching YouTube result |
+| Downloading | yt-dlp is fetching the audio |
+| Converting | FFmpeg is converting to the target format |
+| Embedding | mutagen is writing tags and cover art |
+| Done | The file is in the output folder |
+| Error | The cause is shown in the log |
 
 ---
 
-## Einstellungen des Spotify-Downloaders
+## Spotify downloader settings
 
-Zahnrad oben rechts, Reiter "Einstellungen":
+Gear icon in the top right, "Settings" tab:
 
-| Option | Voreinstellung | Wirkung |
+| Option | Default | Effect |
 |---|---|---|
-| Client ID | leer | Spotify-API-Zugangsdaten |
-| Client Secret | leer | Spotify-API-Zugangsdaten |
-| Gleichzeitige Downloads | 2 | Anzahl paralleler Worker |
-| Dateiname | `{artist} - {title}` | Namensschema, siehe [[Dateinamen-Templates]] |
-| Vorhandene Dateien überspringen | an | Kein erneuter Download bereits vorhandener Titel |
-| Cover einbetten | an | Albumcover in die Audiodatei schreiben |
-| Audio normalisieren | aus | `loudnorm`-Filter für gleichmäßige Lautstärke |
-| Ordner nach Fertigstellung öffnen | an | Explorer öffnen, wenn alles fertig ist |
+| Client ID | empty | Spotify API credentials |
+| Client Secret | empty | Spotify API credentials |
+| Concurrent Downloads | 2 | Number of parallel workers |
+| Filename | `{artist} - {title}` | Naming scheme, see [[Filename Templates|Filename-Templates]] |
+| Skip Existing Files | on | Do not re-download tracks that already exist |
+| Embed Cover Art | on | Write the album artwork into the audio file |
+| Normalize Audio | off | `loudnorm` filter for consistent volume |
+| Open Folder When Done | on | Open Explorer once everything has finished |
 
-Zweiter Reiter "Deinstallieren" mit den Aktionen aus [[Installation]].
+A second tab "Uninstall" holds the actions described in [[Installation]].
 
-Vollständige Referenz aller Schlüssel in [[Einstellungen]].
+The full reference of all keys is in [[Settings]].
 
 ---
 
-## Praxistipps
+## Practical tips
 
-- **Große Playlisten**: Gleichzeitige Downloads auf 3 oder 4 erhöhen. Deutlich mehr bringt
-  wenig, weil YouTube ab einer gewissen Rate drosselt.
-- **Wiederaufnahme**: Bricht ein Lauf ab, einfach dieselbe URL erneut einreihen. Mit aktivem
-  "Vorhandene Dateien überspringen" werden fertige Titel übersprungen.
-- **Falscher Treffer**: Kommt trotz Laufzeitabgleich das falsche Video, den Titel einzeln
-  über den [[YouTube Downloader|YouTube-Downloader]] mit der gewünschten Video-URL laden.
-- **Sonderzeichen**: `|` und `:` werden durch optisch identische Unicode-Zeichen ersetzt,
-  damit Windows den Dateinamen akzeptiert. `\ / * ? " < >` werden entfernt.
+- **Large playlists**: raise concurrent downloads to 3 or 4. Much higher values give
+  little benefit because YouTube throttles beyond a certain rate.
+- **Resuming**: if a run breaks off, simply queue the same URL again. With "Skip Existing
+  Files" enabled, finished tracks are skipped.
+- **Wrong match**: if the duration comparison still picks the wrong video, download that
+  track individually through the [[YouTube Downloader|YouTube-Downloader]] using the
+  specific video URL.
+- **Special characters**: the pipe and colon characters are replaced by visually identical
+  Unicode lookalikes so Windows accepts the filename. The characters `\ / * ? " < >` are
+  removed.

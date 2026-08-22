@@ -2,114 +2,108 @@
 
 ---
 
-### Ist die App kostenlos?
+### Is the app free?
 
-Ja. Der Quellcode liegt offen im Repository, es gibt keine Bezahlfunktionen und keine
-Werbung.
+Yes. The source code is public in the repository, there are no paid features and no ads.
 
-### Brauche ich Spotify Premium?
+### Do I need Spotify Premium?
 
-Nein. Für die API-Zugangsdaten genügt ein kostenloses Spotify-Konto. Die Audiodaten
-kommen ohnehin nicht von Spotify, sondern von YouTube Music.
+No. A free Spotify account is enough for the API credentials. The audio does not come from
+Spotify anyway, it comes from YouTube Music.
 
-### Warum brauche ich überhaupt eigene API-Zugangsdaten?
+### Why do I need my own API credentials at all?
 
-Spotify verlangt für jeden API-Zugriff einen Client. Zugangsdaten fest in eine
-öffentliche Anwendung einzubauen wäre ein Verstoß gegen die Nutzungsbedingungen und
-das Limit wäre nach kurzer Zeit erschöpft. Mit eigenen Zugangsdaten hat jeder Nutzer
-sein eigenes Kontingent.
+Spotify requires a client for every API call. Hardcoding credentials into a public
+application would violate the terms of service and the rate limit would be exhausted
+quickly. With your own credentials every user has their own quota.
 
-### Werden meine Zugangsdaten irgendwohin übertragen?
+### Are my credentials sent anywhere?
 
-Nein. Sie liegen ausschließlich lokal in
-`%USERPROFILE%\.spotify_downloader\config.json` und werden nur an Spotify selbst
-geschickt. Die App hat keinen eigenen Server.
+No. They are stored locally in `%USERPROFILE%\.spotify_downloader\config.json` and are only
+sent to Spotify itself. The app has no server of its own.
 
-### Warum kommt die Musik von YouTube und nicht von Spotify?
+### Why does the music come from YouTube instead of Spotify?
 
-Die Spotify-Web-API liefert ausschließlich Metadaten, keine Audiodaten. Der geschützte
-Audiostream ist über die offizielle API nicht zugänglich. Die App kombiniert daher
-Spotify-Metadaten mit der besten passenden YouTube-Quelle.
+The Spotify Web API only serves metadata, never audio data. The protected audio stream is
+not accessible through the official API. The app therefore combines Spotify metadata with
+the best matching YouTube source.
 
-### Warum gibt es kein FLAC?
+### Why is there no FLAC?
 
-Weil die Quelle verlustbehaftet ist. Eine Umwandlung nach FLAC würde die Datei nur
-vergrößern, ohne die Qualität zu verbessern. Ausführliche Begründung in
-[[Formate und Qualität|Formate-und-Qualitaet]].
+Because the source is lossy. Converting to FLAC would only make the file larger without
+improving quality. The full reasoning is in [[Formats and Quality|Formats-and-Quality]].
 
-### Bleibt die Qualität gleich der Spotify-Qualität?
+### Is the quality identical to Spotify's?
 
-Nicht exakt. Spotify liefert bis zu 320 kbps Ogg Vorbis, YouTube Music bis etwa
-256 kbps AAC beziehungsweise Opus. Der hörbare Unterschied ist bei den meisten Titeln
-und über normale Kopfhörer gering.
+Not exactly. Spotify serves up to 320 kbps Ogg Vorbis, YouTube Music up to roughly
+256 kbps AAC or Opus. For most tracks and on ordinary headphones the audible difference is
+small.
 
-### Was passiert bei einem doppelten Download?
+### What happens on a duplicate download?
 
-Beim Spotify-Downloader greift die Option "Vorhandene Dateien überspringen", die
-standardmäßig aktiv ist. Bei YouTube und TikTok wird eine bereits vorhandene Zieldatei
-immer übersprungen.
+In the Spotify downloader the "Skip Existing Files" option applies, which is on by
+default. In YouTube and TikTok an already existing target file is always skipped.
 
-### Kann ich einen laufenden Download abbrechen?
+### Can I cancel a running download?
 
-Einen einzelnen Eintrag nicht. Der Downloader lässt sich aber schließen, dann enden
-alle Threads, da sie als Daemon-Threads laufen.
+Not an individual entry. You can close the downloader though, which ends all threads since
+they run as daemon threads.
 
-### Wie viele Downloads laufen gleichzeitig?
+### How many downloads run at the same time?
 
-Standardmäßig zwei pro Downloader, einstellbar in den jeweiligen Einstellungen. Deutlich
-höhere Werte bringen wenig, weil die Plattformen ab einer gewissen Rate drosseln.
+Two per downloader by default, configurable in the respective settings. Much higher values
+give little benefit because the platforms throttle beyond a certain rate.
 
-### Werden Downloads bei einem Absturz fortgesetzt?
+### Are downloads resumed after a crash?
 
-Nein, die Warteschlange ist nicht persistent. Nach einem Neustart einfach dieselbe URL
-erneut einreihen, bereits fertige Titel werden übersprungen.
+No, the queue is not persistent. After a restart simply queue the same URL again, already
+finished tracks are skipped.
 
-### Kann ich Spotify, YouTube und TikTok gleichzeitig nutzen?
+### Can I use Spotify, YouTube and TikTok at the same time?
 
-Nicht in einer Sitzung, es ist immer genau ein Downloader-Fenster offen. Die App lässt
-sich aber mehrfach starten.
+Not in one session, exactly one downloader window is open at a time. You can however start
+the app multiple times.
 
-### Läuft die App unter macOS oder Linux?
+### Does the app run on macOS or Linux?
 
-Der Python-Code ist überwiegend plattformunabhängig, aber mehrere Bereiche sind
-windows-spezifisch: die winget-Aufrufe für FFmpeg, `os.startfile()` zum Öffnen des
-Zielordners und die DWM- und Taskleisten-Eingriffe über `ctypes`. Getestet und
-unterstützt ist ausschließlich Windows 10 und 11.
+The Python code is mostly platform independent, but several areas are Windows specific:
+the winget calls for FFmpeg, `os.startfile()` for opening the output folder, and the DWM
+and taskbar interventions through `ctypes`. Only Windows 10 and 11 are tested and
+supported.
 
-### Wo landen die Dateien standardmäßig?
+### Where do files end up by default?
 
-In `%USERPROFILE%\Music\Spotify Downloads`. Der Ordner lässt sich pro Downloader über
-"Durchsuchen" ändern und gilt anschließend für alle drei.
+In `%USERPROFILE%\Music\Spotify Downloads`. The folder can be changed per downloader
+through "Browse" and then applies to all three.
 
-### Wie ändere ich die Sprache nachträglich?
+### How do I change the language afterwards?
 
-Den Inhalt von `%USERPROFILE%\.spotify_downloader\language` auf `de` oder `en` setzen
-und die App neu starten. Siehe [[Einstellungen]].
+Set the content of `%USERPROFILE%\.spotify_downloader\language` to `de` or `en` and restart
+the app. See [[Settings]].
 
-### Warum verlangt der Installer Administratorrechte?
+### Why does the installer ask for administrator rights?
 
-Weil nach `C:\Program Files` installiert wird und FFmpeg systemweit per winget
-eingerichtet wird.
+Because it installs into `C:\Program Files` and sets up FFmpeg system-wide via winget.
 
-### Entfernt die Deinstallation auch FFmpeg?
+### Does uninstalling also remove FFmpeg?
 
-Ja. Der Uninstaller ruft `winget uninstall yt-dlp.FFmpeg` auf und löscht zusätzlich
-den Datenordner `%USERPROFILE%\.spotify_downloader`. Wer FFmpeg für andere Programme
-behalten möchte, installiert es danach erneut.
+Yes. The uninstaller calls `winget uninstall yt-dlp.FFmpeg` and additionally deletes the
+data folder `%USERPROFILE%\.spotify_downloader`. If you want to keep FFmpeg for other
+programs, install it again afterwards.
 
-### Kann ich eigene Namensschemata definieren?
+### Can I define my own naming schemes?
 
-In der Oberfläche stehen die vorgegebenen Schemata zur Auswahl. Wer ein eigenes Schema
-möchte, kann den Wert direkt in `config.json` eintragen, gültige Platzhalter sind
-`{artist}`, `{title}`, `{album}` und `{year}`. Siehe [[Dateinamen-Templates]].
+The interface offers a fixed set of schemes. If you want a custom one, you can write the
+value directly into `config.json`, valid placeholders are `{artist}`, `{title}`, `{album}`
+and `{year}`. See [[Filename Templates|Filename-Templates]].
 
-### Ist das legal?
+### Is this legal?
 
-Das hängt vom Inhalt und vom Land ab. Die Anwendung ist für den privaten Gebrauch mit
-Inhalten gedacht, für die du die entsprechenden Rechte besitzt. Die Nutzungsbedingungen
-von Spotify, YouTube und TikTok sowie das geltende Urheberrecht sind zu beachten.
+That depends on the content and on your country. The application is intended for personal
+use with content you have the right to download. Respect the terms of service of Spotify,
+YouTube and TikTok as well as applicable copyright law.
 
-### Wie melde ich einen Fehler?
+### How do I report a bug?
 
-Über die [Issues-Seite](https://github.com/EmilDeuOfficial/DeuMediaDownloader/issues).
-Welche Angaben hilfreich sind, steht am Ende von [[Fehlerbehebung]].
+Through the [issues page](https://github.com/EmilDeuOfficial/DeuMediaDownloader/issues).
+The useful details to include are listed at the end of [[Troubleshooting]].
