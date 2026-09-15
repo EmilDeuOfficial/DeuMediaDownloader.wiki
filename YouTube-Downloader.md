@@ -132,6 +132,8 @@ Plus the "Uninstall & Cleanup" section, identical to the Spotify window.
 
 - **Skipped files**: if the target file already exists, the entry is marked as done
   immediately. Unlike Spotify, this cannot be turned off here.
+- **Own output folder**: as of v1.6.1 this window remembers its own output folder
+  (`yt_output_dir`), independently from the Spotify and TikTok windows.
 - **Playlist resolution**: playlists are read flat (`extract_flat`), which is fast even for
   several hundred videos. yt-dlp fetches the full information only at download time.
 - **Artist detection**: if the video title contains `" - "`, the part before it is treated

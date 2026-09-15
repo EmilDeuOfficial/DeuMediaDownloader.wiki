@@ -73,8 +73,9 @@ supported.
 
 ### Where do files end up by default?
 
-In `%USERPROFILE%\Music\Spotify Downloads`. The folder can be changed per downloader
-through "Browse" and then applies to all three.
+Each downloader has its own folder under `%USERPROFILE%\Music`: `Spotify Downloads`,
+`YouTube Downloads` and `TikTok Downloads`. Before v1.6.1 they shared one folder; as of
+v1.6.1 each has its own, and "Browse" only changes the one for the window you're in.
 
 ### How do I change the language afterwards?
 
@@ -96,6 +97,13 @@ programs, install it again afterwards.
 The interface offers a fixed set of schemes. If you want a custom one, you can write the
 value directly into `config.json`, valid placeholders are `{artist}`, `{title}`, `{album}`
 and `{year}`. See [[Filename Templates|Filename-Templates]].
+
+### Why do TikTok downloads sometimes fail while Spotify and YouTube work fine?
+
+TikTok blocks most requests that don't come from a logged-in browser, more aggressively
+than Spotify or YouTube do. Set up Browser Cookies or a Cookie File under the TikTok
+downloader's settings. See [[TikTok Downloader|TikTok-Downloader]] and, if you're still
+stuck, [[Troubleshooting]].
 
 ### Is this legal?
 

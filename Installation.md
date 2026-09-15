@@ -61,11 +61,18 @@ Dependencies from `requirements.txt`:
 | `requests` | Downloading cover images |
 | `Pillow` | Image processing for icons |
 | `aggdraw` | Antialiasing during SVG rendering of the logos |
+| `curl_cffi` | Not imported directly - lets yt-dlp impersonate a browser's TLS fingerprint, required for TikTok to get past its bot detection (as of v1.6.3) |
 
 On startup `main.py` checks whether `customtkinter`, `spotipy`, `yt_dlp`, `mutagen` and
 `requests` can be imported. If something is missing, a dialog shows the matching
 `pip install` command and the app exits. In the compiled EXE this check is skipped
 because all packages are bundled.
+
+`curl_cffi` isn't part of that check since it's an indirect dependency of `yt_dlp`, not
+imported by the app's own code. If it is missing, the app still starts, but TikTok
+downloads fail with `Unexpected response from webpage request` regardless of any cookie
+setup. Confirm it's installed with `pip show curl_cffi`, see
+[[Troubleshooting]].
 
 ---
 

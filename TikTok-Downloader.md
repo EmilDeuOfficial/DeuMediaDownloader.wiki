@@ -1,7 +1,9 @@
 # TikTok Downloader
 
 Downloads individual TikTok videos as well as entire profiles, hashtags and sounds.
-Either as video or as audio only. No credentials required.
+Either as video or as audio only. No account of your own is required to use the app, but
+TikTok now blocks most requests that don't look like they come from a logged-in browser -
+see [Authentication](#authentication) below if downloads fail.
 
 ---
 
@@ -30,6 +32,61 @@ The distinction works like this: if the URL contains `/tag/`, `/music/` or an `/
 
 > Profiles, hashtags and sounds can produce a very large number of entries. Check how many
 > videos end up in the queue before starting.
+
+---
+
+## Authentication
+
+TikTok increasingly blocks requests that don't come from a real, logged-in browser session.
+The two symptoms are:
+
+| Error | Meaning |
+|---|---|
+| `Unexpected response from webpage request` | TikTok served a bot-check page instead of the real one |
+| A profile, hashtag or sound returns far fewer entries than it should | TikTok limited how much an anonymous request can see |
+
+Two independent things fix this, both under the TikTok downloader's settings (gear icon),
+"Authentication" section:
+
+### Browser Cookies
+
+Reads the TikTok login cookies straight out of an installed browser's cookie store and
+sends them along with every request, so it looks like you.
+
+| Browser | Works on Windows? |
+|---|---|
+| Firefox | Yes, recommended |
+| Chrome | No - blocked by Chrome's own cookie encryption, see below |
+| Edge | No, same underlying issue as Chrome |
+| Brave, Opera, Vivaldi | Untested, likely blocked the same way if Chromium-based |
+
+Chrome (and Edge) introduced an OS-level cookie encryption scheme that yt-dlp cannot
+decrypt on Windows. This shows up as `ERROR: Failed to decrypt with DPAPI`, and there is no
+fix on yt-dlp's side or ours (tracked upstream at
+[yt-dlp#10927](https://github.com/yt-dlp/yt-dlp/issues/10927)). Pick Firefox instead if you
+have it installed. If the selected browser isn't installed at all, or has no saved TikTok
+login, you get `could not find ... cookies database` instead - pick a different browser or
+use a cookie file.
+
+### Cookie File
+
+A manually exported `cookies.txt` file (Netscape format). This works regardless of which
+browser you use, including Chrome and Edge, because nothing needs to be decrypted - the
+file is already plain text. Export one with a browser extension such as "Get cookies.txt
+LOCALLY" while logged into TikTok, then select the file in Settings. When set, it takes
+priority over Browser Cookies.
+
+This is the reliable fallback whenever Browser Cookies doesn't work for your setup.
+
+### If it still doesn't work with either option
+
+As of v1.6.3, TikTok extraction additionally needs the `curl_cffi` package so yt-dlp can
+impersonate a real browser's TLS fingerprint - without it, every TikTok request is blocked
+regardless of cookies, with the same `Unexpected response from webpage request` error. This
+is bundled in the installer from v1.6.3 onward. If you run the app from source, make sure
+`pip install -r requirements.txt` has actually installed it
+(`pip show curl_cffi`) - it is easy to have a stale virtual environment that predates this
+requirement.
 
 ---
 
@@ -80,13 +137,15 @@ makes little sense here. `MP3 (192 kbps)` or `MP3 (256 kbps)` is plenty.
 | Section | Option | Default |
 |---|---|---|
 | Downloads | Parallel Downloads | 2 |
-| Filename | Naming scheme | `{title}` |
 | Media Processing | Embed Thumbnail | on |
 | Network | Speed Limit | No limit |
 | Network | Open Folder When Done | on |
+| Authentication | Browser Cookies | Don't use cookies |
+| Authentication | Cookie File | empty |
+| Filename | Naming scheme | `{title}` |
 
 There is deliberately no subtitle and no SponsorBlock option here, neither is of any use
-for TikTok.
+for TikTok. See [Authentication](#authentication) above for the two cookie options.
 
 Plus the "Uninstall & Cleanup" section, identical to the other windows.
 
@@ -96,9 +155,12 @@ Plus the "Uninstall & Cleanup" section, identical to the other windows.
 
 - **Skipped files**: if the target file already exists, the entry is marked as done
   immediately.
+- **Own output folder**: as of v1.6.1 this window remembers its own output folder
+  (`tt_output_dir`), independently from the Spotify and YouTube windows.
 - **Short links**: `vm.tiktok.com` links are resolved by yt-dlp as long as `tiktok.com`
   is part of the link.
-- **Private content**: videos that require a login cannot be downloaded. The log then
-  shows an extraction error.
+- **Private content**: videos that require a login still cannot be downloaded even with
+  Browser Cookies or a Cookie File configured - those only make anonymous requests look
+  like a logged-in browser, they don't grant access to content your account can't see.
 - **Region locks**: region-locked videos fail as well. The app does not include any way
   around this.

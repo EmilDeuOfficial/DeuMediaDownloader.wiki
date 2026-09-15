@@ -5,6 +5,25 @@ Summary of the version history. Full release notes are on the
 
 ---
 
+## v1.6.x - Spotify and TikTok reliability
+
+| Version | Change |
+|---|---|
+| v1.6.3 | TikTok downloads were missing the `curl_cffi` dependency yt-dlp needs to get past TikTok's bot detection; bundled in the build from here on |
+| v1.6.2 | Playlists you don't own now fall back to Spotify's public embed page instead of failing with 403; added a Cookie File option for TikTok; clearer TikTok error messages instead of raw yt-dlp text |
+| v1.6.1 | Fixed a crash when embedding a thumbnail into a format that doesn't support it (WAV); Spotify, YouTube and TikTok now each remember their own output folder instead of sharing one; fixed settings dropdowns closing immediately |
+| v1.6.0 | Spotify token cache is now scoped per Client ID, fixing spurious `invalid_client` errors; updated yt-dlp to fix YouTube HTTP 403 errors; added a Browser Cookies option for TikTok |
+
+> The root cause behind the TikTok "Unexpected response from webpage request" error took
+> three releases to fully track down: v1.6.0 added cookie support assuming TikTok was
+> blocking anonymous requests, v1.6.2 added a cookie file fallback and better error
+> messages after Chrome/Edge turned out unable to supply cookies at all on Windows, and
+> v1.6.3 finally found the actual cause - a missing dependency unrelated to cookies. All
+> three pieces still matter: `curl_cffi` gets you past the bot check, cookies get you
+> content that needs a login.
+
+---
+
 ## v1.5.x - Polish, formats and rename
 
 | Version | Change |

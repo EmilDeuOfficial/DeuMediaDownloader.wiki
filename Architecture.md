@@ -76,6 +76,9 @@ The core. Three parallel and deliberately separate paths for Spotify, YouTube an
 | `_apply_template()` | Applies the naming scheme, removes empty brackets and separators |
 | `_ffmpeg_opts()` | Sets `ffmpeg_location` for yt-dlp when FFmpeg was found |
 | `_RATE_MAP` | Maps the limit labels (1M, 5M, 10M, 50M) to byte values |
+| `_THUMBNAIL_EMBED_EXTS` | Extensions yt-dlp's `EmbedThumbnail` postprocessor actually supports; embedding is skipped otherwise instead of raising (WAV is the practical case) |
+| `_tiktok_cookie_opts()` | Builds the yt-dlp `cookiefile`/`cookiesfrombrowser` option from `tt_cookies_file` / `tt_cookies_browser`; the file takes priority when both are set |
+| `_friendly_tiktok_error()` | Rewrites known raw yt-dlp error strings (DPAPI decrypt failure, browser cookie database not found) into translated, actionable messages via `T()` |
 
 ### Task data classes
 
@@ -121,10 +124,21 @@ compatibility.
 
 `SpotifyClient` wraps spotipy. Worth noting:
 
+- The OAuth token cache path is suffixed with the Client ID
+  (`.spotify_token_cache_<client_id>`). A refresh token is only valid for the client it was
+  issued to; reusing a cache across a Client ID change made Spotify reject the refresh with
+  `invalid_client`. Scoping the file name means a credential change can never hit a stale
+  cache again, it just starts a fresh login.
 - `parse_url()` recognizes six patterns: the three web URLs for track, playlist and album
   plus the corresponding `spotify:` URIs.
 - `get_playlist_tracks()` pages through with `sp.next()` until the end and skips podcast
-  episodes as well as entries without an ID.
+  episodes as well as entries without an ID. On a 403 (Spotify rejects reading tracks of a
+  playlist the authenticated user doesn't own for apps without Extended Quota Mode) it
+  falls back to `_get_playlist_tracks_via_embed()`, which scrapes the playlist's public
+  embed page (`open.spotify.com/embed/playlist/<id>`) for the `__NEXT_DATA__` track list
+  and then fetches each track's full metadata individually via `sp.track()` - the batch
+  `sp.tracks()` endpoint is blocked by the same restriction, only the singular one isn't.
+  The embed page caps out at roughly 100 tracks, which the fallback inherits as a limit.
 - `get_album_tracks()` fetches cover art and year once from the album and attaches them to
   every track, because `album_tracks()` does not include those fields.
 

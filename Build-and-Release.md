@@ -51,7 +51,7 @@ One single place:
 
 ```python
 # config.py
-APP_VERSION = "1.5.11"
+APP_VERSION = "1.6.3"
 ```
 
 Scheme:
@@ -82,9 +82,15 @@ Output: `dist/DeuMediaDownloader.exe`
 | `--icon` | Application icon |
 | `--add-data "img;img"` | Bundle the image folder |
 
-> Important: every runtime dependency has to actually end up inside the EXE. That was
-> exactly the bug in v1.5.11, where `requests` and `mutagen` among others were missing.
-> Always test the built EXE on a machine without Python.
+> Important: every runtime dependency has to actually be installed in the build
+> environment (`pip install -r requirements.txt`) before running PyInstaller, or it
+> silently isn't bundled. This has bitten the project twice: v1.5.11 shipped without
+> `requests` and `mutagen`, and v1.6.3 shipped without `curl_cffi` for over two releases,
+> which broke all TikTok downloads without any error at build time - PyInstaller only
+> bundles what it can actually find, it does not warn about a package quietly missing
+> from an optional/indirect import. Run `pip install -r requirements.txt` in the exact
+> environment `pyinstaller` will run from right before building, and always test the
+> built EXE on a machine without Python, not just that the build itself completed.
 
 ---
 

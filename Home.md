@@ -4,7 +4,7 @@ DeuMediaDownloader is a Windows desktop application for downloading music and vi
 from Spotify, YouTube and TikTok. The interface is built on CustomTkinter, the download
 core on yt-dlp, and conversion plus metadata embedding on FFmpeg and mutagen.
 
-Current version: **v1.5.11**
+Current version: **v1.6.3**
 
 ---
 

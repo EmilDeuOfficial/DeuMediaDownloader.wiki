@@ -17,7 +17,7 @@ the "API Credentials Required" message.
 
 ```
 +------------------------------------------------------------------+
-| DeuMediaDownloader  v1.5.11                    [gear] [_][#][X]  |
+| DeuMediaDownloader  v1.6.3                     [gear] [_][#][X]  |
 +------------------------------------------------------------------+
 | Spotify URL  [.........................] [Paste] [Clear]         |
 +------------------------------------------------------------------+
@@ -47,6 +47,21 @@ minimized and maximized by double-clicking the title bar. Size and position are 
 
 Playlists and albums are paged through completely, past the API page limit of 100 entries.
 Podcast episodes inside playlists are skipped.
+
+### Playlists you don't own
+
+Spotify's Web API rejects requests for the track list of a playlist you don't own with a
+403 error, unless the app has been granted "Extended Quota Mode" - something Spotify no
+longer approves for small, personal apps. This affects every playlist that isn't yours,
+including public ones created by someone else or by Spotify itself.
+
+As of v1.6.2 the app works around this automatically: on a 403 it falls back to reading the
+playlist's public embed page (`open.spotify.com/embed/playlist/...`), which exposes the
+same track list without that restriction, and then fetches each track's full metadata
+individually. This has one limitation the official API doesn't have: the embed page only
+exposes roughly the first 100 tracks of the playlist, so very large playlists you don't own
+are truncated. Playlists you own are unaffected and always read in full through the normal
+API.
 
 ---
 

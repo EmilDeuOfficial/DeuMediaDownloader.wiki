@@ -59,9 +59,9 @@ copied.
 ### Step 3: Authorization in the browser
 
 On first access your browser opens the Spotify login. After you confirm, a token is
-written to `%USERPROFILE%\.spotify_downloader\.spotify_token_cache` and reused from then
-on. The scope is limited to `playlist-read-private playlist-read-collaborative`, so read
-access to your playlists only.
+written to `%USERPROFILE%\.spotify_downloader\.spotify_token_cache_<client_id>` and reused
+from then on. The scope is limited to `playlist-read-private playlist-read-collaborative`,
+so read access to your playlists only.
 
 ---
 

@@ -12,7 +12,13 @@ The same folder also holds:
 |---|---|
 | `config.json` | All settings |
 | `language` | `de` or `en`, written by the installer |
-| `.spotify_token_cache` | OAuth token from Spotify |
+| `.spotify_token_cache_<client_id>` | OAuth token from Spotify, one file per Client ID |
+
+The token cache file name is suffixed with the Client ID (as of v1.6.0). Switching to a
+different Client ID therefore always starts a fresh login instead of trying to reuse a
+refresh token that belongs to another client, which Spotify rejects with `invalid_client`.
+An old `.spotify_token_cache` file without a suffix may still be lying around from before
+v1.6.0; it is unused and can be deleted.
 
 On load, saved values are layered on top of the defaults. New keys from a new version
 therefore get their default value automatically without invalidating the existing
@@ -25,8 +31,13 @@ crashing.
 
 | Key | Default | Meaning |
 |---|---|---|
-| `output_dir` | `%USERPROFILE%\Music\Spotify Downloads` | Output folder, shared by all three downloaders |
 | `launcher_pos` | empty | Remembered position of the launcher window |
+
+Each downloader has its own output folder key (`output_dir`, `yt_output_dir`,
+`tt_output_dir`, see below). Before v1.6.1 there was a single shared `output_dir` used by
+all three; picking a folder in one window silently changed it for the other two as well.
+As of v1.6.1 they are independent, and the two new keys default to their own subfolder
+under `%USERPROFILE%\Music`.
 
 ---
 
@@ -36,6 +47,7 @@ crashing.
 |---|---|---|
 | `spotify_client_id` | empty | Client ID from the Spotify dashboard |
 | `spotify_client_secret` | empty | Client Secret from the Spotify dashboard |
+| `output_dir` | `%USERPROFILE%\Music\Spotify Downloads` | Output folder |
 | `default_format` | `MP3 (256 kbps)` | Last selected audio format |
 | `concurrent_downloads` | `2` | Number of parallel downloads |
 | `sp_skip_existing` | `true` | Skip files that already exist |
@@ -51,6 +63,7 @@ crashing.
 
 | Key | Default | Meaning |
 |---|---|---|
+| `yt_output_dir` | `%USERPROFILE%\Music\YouTube Downloads` | Output folder |
 | `yt_media_type` | `Audio` | Last selected mode, `Audio` or `Video` |
 | `yt_format_audio` | `MP3 (256 kbps)` | Last selected audio format |
 | `yt_format_video` | `MP4 (1080p)` | Last selected video format |
@@ -72,15 +85,21 @@ The key `yt_format` is a leftover from older versions and is no longer evaluated
 
 | Key | Default | Meaning |
 |---|---|---|
+| `tt_output_dir` | `%USERPROFILE%\Music\TikTok Downloads` | Output folder |
 | `tt_media_type` | `Video` | Last selected mode, `Audio` or `Video` |
 | `tt_format_audio` | `MP3 (256 kbps)` | Last selected audio format |
 | `tt_format_video` | `MP4 (1080p)` | Last selected video format |
 | `tt_concurrent` | `2` | Number of parallel downloads |
-| `tt_embed_thumbnail` | `true` | Embed the video cover as an image |
+| `tt_embed_thumbnail` | `true` | Embed the video cover as an image (skipped for formats yt-dlp can't embed into, e.g. WAV) |
 | `tt_rate_limit` | empty | `1M`, `5M`, `10M`, `50M` or empty for no limit |
 | `tt_open_folder` | `true` | Open the output folder when everything is finished |
+| `tt_cookies_browser` | empty | Browser to read TikTok login cookies from: `chrome`, `edge`, `firefox`, `brave`, `opera`, `vivaldi`, or empty for none |
+| `tt_cookies_file` | empty | Path to a manually exported cookies.txt file. Takes priority over `tt_cookies_browser` when set |
 | `tt_filename_template` | `{title}` | Naming scheme |
 | `tt_win_geo` | `820x720` | Window size and position |
+
+See [[TikTok Downloader|TikTok-Downloader]] for when the two cookie options are needed and
+the difference between them.
 
 ---
 
@@ -119,6 +138,7 @@ translation is missing, the English text is used automatically.
   "sp_normalize": false,
   "sp_open_folder": true,
   "sp_filename_template": "{artist} - {title}",
+  "yt_output_dir": "C:\\Users\\Name\\Music\\YouTube Downloads",
   "yt_media_type": "Video",
   "yt_format_audio": "MP3 (256 kbps)",
   "yt_format_video": "MP4 (1080p)",
@@ -130,6 +150,7 @@ translation is missing, the English text is used automatically.
   "yt_rate_limit": "10M",
   "yt_open_folder": true,
   "yt_filename_template": "{title}",
+  "tt_output_dir": "C:\\Users\\Name\\Music\\TikTok Downloads",
   "tt_media_type": "Video",
   "tt_format_video": "MP4 (1080p)",
   "tt_format_audio": "MP3 (256 kbps)",
@@ -137,6 +158,8 @@ translation is missing, the English text is used automatically.
   "tt_embed_thumbnail": true,
   "tt_rate_limit": "",
   "tt_open_folder": true,
+  "tt_cookies_browser": "firefox",
+  "tt_cookies_file": "",
   "tt_filename_template": "{title}"
 }
 ```

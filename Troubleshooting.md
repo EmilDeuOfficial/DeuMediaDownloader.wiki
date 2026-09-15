@@ -20,11 +20,29 @@ Possible causes:
 |---|---|
 | Typo in Client ID or Secret | Copy the values from the dashboard again |
 | Redirect URI does not match | Enter exactly `http://127.0.0.1:8888/callback` in the dashboard |
-| Token cache corrupted | Delete `%USERPROFILE%\.spotify_downloader\.spotify_token_cache` |
+| Token cache corrupted or stale | Delete `%USERPROFILE%\.spotify_downloader\.spotify_token_cache_<client_id>` |
 | App deleted in the dashboard | Create a new app and enter the new credentials |
 
 The most common case is the redirect URI. `localhost` instead of `127.0.0.1` does not
 work, and neither does a missing or extra trailing slash.
+
+### "http status: 403 ... Forbidden" when fetching a playlist
+
+The playlist isn't yours. Spotify's API blocks reading the track list of playlists you
+don't own for apps without Extended Quota Mode, which Spotify no longer grants to personal
+apps. As of v1.6.2 the app falls back to the playlist's public embed page automatically, so
+this should no longer surface as an error - if it does, the playlist may be private (not
+just "not yours"), in which case there is no workaround. See "Playlists you don't own" in
+[[Spotify Downloader|Spotify-Downloader]] for how the fallback works and its one limitation
+(very large foreign playlists are capped at roughly 100 tracks).
+
+### "invalid_client" when logging in
+
+The cached refresh token belongs to a different Client ID than the one currently entered in
+Settings - for example after switching to a new Spotify app. As of v1.6.0 the token cache
+file name includes the Client ID, so this self-heals on the next login attempt. If you still
+see it, delete `%USERPROFILE%\.spotify_downloader\.spotify_token_cache_<client_id>` for the
+Client ID shown in Settings and try again.
 
 ### The browser keeps opening again
 
@@ -42,7 +60,7 @@ specific video URL.
 
 | Cause | Fix |
 |---|---|
-| The playlist is private and not yours | Make it public or use a different one |
+| The playlist is private and not yours | There is no workaround, only public or your own playlists can be read |
 | URL copied incompletely | Paste the full URL |
 | Region lock | The track is not available in your region |
 
@@ -88,15 +106,37 @@ for smaller channels.
 
 ## TikTok
 
-### "Unable to extract"
+### "Unexpected response from webpage request" / "Unable to extract"
 
-TikTok changes its page structure regularly. Updating yt-dlp usually helps:
+TikTok returned a bot-check page instead of the real one. Two different causes produce this
+exact same message:
 
-```bash
-pip install -U yt-dlp
-```
+1. **Missing `curl_cffi`** (fixed in the installer as of v1.6.3). yt-dlp needs this package
+   to impersonate a real browser's TLS fingerprint; without it, every TikTok request is
+   blocked, with or without cookies. Update to the newest installer. Running from source,
+   confirm it is actually installed with `pip show curl_cffi` - a virtual environment
+   created before this was added to `requirements.txt` will not have it.
+2. **No authentication configured or it's not accepted anymore.** Set up Browser Cookies or
+   a Cookie File under the TikTok downloader's settings, "Authentication" section. Details
+   and the difference between the two options are in
+   [[TikTok Downloader|TikTok-Downloader]].
 
-With the installed EXE you have to wait for an app update, since yt-dlp is bundled there.
+If both are in place and it still fails, TikTok changed something yt-dlp doesn't handle yet.
+Updating yt-dlp helps for source installs (`pip install -U yt-dlp`); with the installed EXE
+you have to wait for an app update, since yt-dlp is bundled there.
+
+### "Failed to decrypt with DPAPI"
+
+Chrome's (and Edge's) own cookie encryption cannot be read by yt-dlp on Windows. This is a
+permanent, unfixed upstream issue, not specific to this app - see
+[yt-dlp#10927](https://github.com/yt-dlp/yt-dlp/issues/10927). Switch Browser Cookies to
+Firefox, or use a Cookie File instead. Both are explained in
+[[TikTok Downloader|TikTok-Downloader]].
+
+### "could not find ... cookies database"
+
+The browser selected under Browser Cookies either isn't installed, or has no saved TikTok
+login. Pick a different browser, or use a Cookie File.
 
 ### Cryptic filenames
 
@@ -106,8 +146,9 @@ name plus the upload date or the video ID. Details in
 
 ### A profile does not download all videos
 
-TikTok limits how many entries can be read without a login. A complete profile download is
-therefore not guaranteed.
+TikTok limits how much an anonymous request can see. Setting up Browser Cookies or a Cookie
+File (see above) usually returns the full list; without either, a complete profile download
+is not guaranteed.
 
 ---
 
