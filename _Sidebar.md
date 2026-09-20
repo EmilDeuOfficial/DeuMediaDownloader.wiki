@@ -6,6 +6,8 @@
 - [[Spotify Downloader|Spotify-Downloader]]
 - [[YouTube Downloader|YouTube-Downloader]]
 - [[TikTok Downloader|TikTok-Downloader]]
+- [[Spotify API Setup|Spotify-API-Setup]]
+- [[TikTok Cookies|TikTok-Cookies]]
 - [[Formats and Quality|Formats-and-Quality]]
 - [[Filename Templates|Filename-Templates]]
 - [[Settings]]
