@@ -10,6 +10,7 @@ install from source.
 | Requirement | Value |
 |---|---|
 | Operating system | Windows 10 or Windows 11 (64 bit) |
+| Microsoft Edge WebView2 Runtime | Draws the interface, preinstalled on Windows 11, the installer adds it if missing |
 | FFmpeg | Set up automatically by the installer |
 | Python | Only for a manual install, version 3.10 or newer |
 | Spotify developer account | Only for the Spotify downloader, free of charge |
@@ -27,7 +28,10 @@ The installer sets `MinVersion=10.0`, so older Windows versions are rejected.
 3. Choose the setup language. This choice also sets the app language, it is written to
    `%USERPROFILE%\.spotify_downloader\language` as `de` or `en`.
 4. Optionally tick the desktop icon.
-5. At the end the setup checks whether FFmpeg is present. If it is missing, FFmpeg is
+5. The setup checks whether the Microsoft Edge WebView2 Runtime is present. If it is
+   missing, the setup downloads Microsoft's installer and runs it silently. If that fails,
+   a message shows where to install it manually.
+6. At the end the setup checks whether FFmpeg is present. If it is missing, FFmpeg is
    installed automatically via `winget install yt-dlp.FFmpeg`.
 
 The installer creates:
@@ -54,16 +58,14 @@ Dependencies from `requirements.txt`:
 
 | Package | Purpose |
 |---|---|
-| `customtkinter` | User interface |
+| `pywebview` | Window that shows the HTML interface (uses the WebView2 runtime) |
 | `spotipy` | Spotify Web API |
 | `yt-dlp` | Download core for all three sources |
 | `mutagen` | Embedding metadata and cover art |
 | `requests` | Downloading cover images |
-| `Pillow` | Image processing for icons |
-| `aggdraw` | Antialiasing during SVG rendering of the logos |
-| `curl_cffi` | Not imported directly - lets yt-dlp impersonate a browser's TLS fingerprint, required for TikTok to get past its bot detection (as of v1.6.3) |
+| `curl_cffi` | Not imported directly - lets yt-dlp impersonate a browser's TLS fingerprint, required for TikTok to get past its bot detection |
 
-On startup `main.py` checks whether `customtkinter`, `spotipy`, `yt_dlp`, `mutagen` and
+On startup `main.py` checks whether `webview`, `spotipy`, `yt_dlp`, `mutagen` and
 `requests` can be imported. If something is missing, a dialog shows the matching
 `pip install` command and the app exits. In the compiled EXE this check is skipped
 because all packages are bundled.
@@ -119,7 +121,7 @@ ffmpeg -version
 
 Three ways:
 
-1. **In the app**: open the settings and go to the "Uninstall & Cleanup" section.
+1. **In the app**: open the settings (gear icon) and go to the "Uninstall" tab.
    Three actions are available there:
    - Clear config data (removes `%USERPROFILE%\.spotify_downloader`)
    - Uninstall FFmpeg (`winget uninstall yt-dlp.FFmpeg`)

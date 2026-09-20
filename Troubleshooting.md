@@ -1,7 +1,29 @@
 # Troubleshooting
 
-Common problems and how to solve them. The exact error message is always shown in the log
-panel at the bottom of the window.
+Common problems and how to solve them. The queue only shows a short reason for a
+failed entry (see the table below). The complete error message is always in the log panel
+at the bottom of the window, and hovering over the failed entry shows it as a tooltip.
+
+---
+
+## What the short error texts mean
+
+| Text in the queue | Meaning |
+|---|---|
+| Video unavailable | The video is deleted or not available |
+| Private video | The video is private |
+| Sign-in required | YouTube asks for a login or a bot check, see "Sign in to confirm you are not a bot" below |
+| Blocked in your region | The video is region-locked |
+| HTTP error 403 | The server refused the download (or another HTTP code); try again later |
+| Network error | No connection, a timeout or a DNS problem |
+| No YouTube match | The Spotify downloader found no matching YouTube video for the track |
+| File not found | The download finished without producing a file |
+| FFmpeg missing | FFmpeg is needed for this format but was not found, see [[Installation]] |
+| Cannot write file | No permission or no space in the output folder |
+| Folder not found | The output folder does not exist or is not reachable |
+| File in use | Another program has the target file open, close it and try again |
+| TikTok cookie problem | See [[TikTok Cookies|TikTok-Cookies]] |
+| Unknown error | See the complete message in the log |
 
 ---
 
@@ -56,6 +78,12 @@ remixes, live versions or covers with nearly identical duration this can go wron
 download that track through the [[YouTube Downloader|YouTube-Downloader]] with the
 specific video URL.
 
+### "No YouTube match"
+
+The Spotify downloader could not find a YouTube video for the track, not even when each
+artist was tried on its own. Download it through the [[YouTube Downloader|YouTube-Downloader]]
+with the URL of the video you want.
+
 ### "Error resolving URL"
 
 | Cause | Fix |
@@ -87,6 +115,23 @@ YouTube is throttling your IP address. Possible measures:
 - Set the speed limit to 5 MB/s
 - Wait a few minutes
 - Update yt-dlp: `pip install -U yt-dlp`
+
+### The video is not in 4K
+
+The quality is an upper bound. If the video was only uploaded in 1080p, that is what you
+get, even when you pick 2160p (4K). The 1440p and 2160p steps also only exist for videos
+that YouTube processed in that resolution.
+
+### 4K or 2K video does not play, or plays without picture
+
+Above 1080p YouTube only has AV1 and VP9 streams. Older players, and some editing
+software, cannot decode AV1 without an extension. Use a current player such as VLC, or
+convert the file. MP4 (1080p) and lower usually work everywhere.
+
+### MOV or AVI takes very long
+
+These two formats are converted (re-encoded) with FFmpeg after the download. At 1440p and
+2160p that takes minutes. MP4, MKV and WebM only repackage the tracks and are much faster.
 
 ### Subtitles are missing from the file
 
@@ -156,9 +201,9 @@ is not guaranteed.
 
 ### FFmpeg is not found
 
-On startup the console shows a warning that audio conversion is limited. Without FFmpeg
-the app only downloads the raw source format, usually WebM or M4A. Format selection,
-thumbnails, subtitles and normalization then have no effect.
+Without FFmpeg the app only downloads the raw source format, usually WebM or M4A. Format
+selection, thumbnails, subtitles and normalization then have no effect, and entries can fail
+with "FFmpeg missing".
 
 Fix:
 
@@ -186,6 +231,14 @@ package directory, so it usually finds the installation even without a `PATH` en
 | Already present | Existing files are skipped and marked as done immediately |
 | Different extension | Without FFmpeg you get the raw format, so `.webm` instead of `.mp3` |
 
+### "File in use" (WinError 32)
+
+Another program (a player, an editor, an antivirus scan) has the target file open. Close it
+and download again. Since v1.7.0 two downloads of the same title, for example as MP3 and as
+WAV, no longer block each other: every download works in its own hidden folder
+(`.dmd-<id>`) inside the output folder and moves the finished file out at the end. If you
+find such a folder left over after a crash, it is safe to delete.
+
 ### Characters are missing from the filename
 
 Windows forbids certain characters. `\ / * ? " < >` are removed, pipe and colon are
@@ -195,6 +248,14 @@ replaced with visually identical Unicode characters. Details in
 ---
 
 ## Application
+
+### The window stays blank or the app does not open
+
+The interface is drawn by the Microsoft Edge WebView2 Runtime. It is preinstalled on
+Windows 11 and installed by the setup on Windows 10, but if it is missing or broken, the
+window cannot show anything. Install or repair it from
+[developer.microsoft.com/microsoft-edge/webview2](https://developer.microsoft.com/microsoft-edge/webview2/)
+and start the app again.
 
 ### "Missing Dependencies" on startup
 
@@ -231,7 +292,7 @@ may sit outside the visible area. Fix: delete the keys `sp_win_geo`, `yt_win_geo
 Open an [issue in the repository](https://github.com/EmilDeuOfficial/DeuMediaDownloader/issues)
 and include:
 
-- The app version (shown in the Spotify downloader window title)
+- The app version (Windows Settings, Apps, DeuMediaDownloader)
 - Your Windows version
 - Which downloader and which format
 - The full text from the log panel

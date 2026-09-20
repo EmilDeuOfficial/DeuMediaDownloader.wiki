@@ -9,12 +9,12 @@ see [Authentication](#authentication) below if downloads fail.
 
 ## Interface
 
-The layout matches the [[YouTube Downloader|YouTube-Downloader]], including the toggle
-between audio and video. The default here is **Video**, since TikTok is primarily a video
-platform.
+The layout matches the [[YouTube Downloader|YouTube-Downloader]], including the **Type**
+toggle between audio and video and the two dropdowns for **Format** and **Quality**. The
+default here is **Video**, since TikTok is primarily a video platform.
 
-The accent color is the TikTok pink `#EE1D52`. Window geometry lives in `tt_win_geo`,
-defaulting to 820 by 720 pixels.
+The accent color is the TikTok pink. Window geometry lives in `tt_win_geo`, defaulting to
+820 by 720 pixels.
 
 ---
 
@@ -46,7 +46,8 @@ The two symptoms are:
 | A profile, hashtag or sound returns far fewer entries than it should | TikTok limited how much an anonymous request can see |
 
 Two independent things fix this, both under the TikTok downloader's settings (gear icon),
-"Authentication" section:
+"Authentication" section. A step-by-step tutorial is on the [[TikTok Cookies|TikTok-Cookies]] page.
+The options are:
 
 ### Browser Cookies
 
@@ -109,12 +110,13 @@ the naming scheme later uses to split artist and title, see
 
 ## Video mode
 
-The same formats as in the YouTube downloader: MP4 at 1080p, 720p, 480p and 360p plus
-MKV (Best) and WebM (Best).
+The same formats as in the YouTube downloader: MP4, MOV, AVI, MKV and WebM, with the
+same quality steps (see [[Formats and Quality|Formats-and-Quality]]).
 
 TikTok generally delivers videos as MP4 with H.264 at a height of 1024 to 1080 pixels in
 portrait orientation. The resolution steps therefore act as upper bounds: picking 360p
-gives you a smaller file, picking 1080p simply gives you the best available version.
+gives you a smaller file, picking 1080p, 2K or 4K simply gives you the best available
+version, which is at most 1080p.
 
 Watermarks depend on what the platform serves. The app does not remove watermarks.
 
@@ -125,10 +127,12 @@ Watermarks depend on what the platform serves. The app does not remove watermark
 Extracts the audio track and converts it to the selected audio format. Handy for saving a
 sound from a video.
 
-With "Embed Thumbnail" enabled, the video cover is written into the audio file as an image.
+With "Embed Thumbnail" enabled, the video cover is written into the audio file as an image
+(MP3, FLAC, OGG and M4A).
 
 Since TikTok audio is usually lossy and low resolution to begin with, a high target bitrate
-makes little sense here. `MP3 (192 kbps)` or `MP3 (256 kbps)` is plenty.
+or a lossless format makes little sense here. `MP3 (192 kbps)` or `MP3 (256 kbps)` is
+plenty.
 
 ---
 
@@ -138,8 +142,8 @@ makes little sense here. `MP3 (192 kbps)` or `MP3 (256 kbps)` is plenty.
 |---|---|---|
 | Downloads | Parallel Downloads | 2 |
 | Media Processing | Embed Thumbnail | on |
+| Media Processing | Open Folder When Done | on |
 | Network | Speed Limit | No limit |
-| Network | Open Folder When Done | on |
 | Authentication | Browser Cookies | Don't use cookies |
 | Authentication | Cookie File | empty |
 | Filename | Naming scheme | `{title}` |
@@ -147,7 +151,7 @@ makes little sense here. `MP3 (192 kbps)` or `MP3 (256 kbps)` is plenty.
 There is deliberately no subtitle and no SponsorBlock option here, neither is of any use
 for TikTok. See [Authentication](#authentication) above for the two cookie options.
 
-Plus the "Uninstall & Cleanup" section, identical to the other windows.
+Plus the "Uninstall" tab, identical to the other windows.
 
 ---
 
@@ -155,7 +159,7 @@ Plus the "Uninstall & Cleanup" section, identical to the other windows.
 
 - **Skipped files**: if the target file already exists, the entry is marked as done
   immediately.
-- **Own output folder**: as of v1.6.1 this window remembers its own output folder
+- **Own output folder**: this window remembers its own output folder
   (`tt_output_dir`), independently from the Spotify and YouTube windows.
 - **Short links**: `vm.tiktok.com` links are resolved by yt-dlp as long as `tiktok.com`
   is part of the link.

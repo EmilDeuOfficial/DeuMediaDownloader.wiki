@@ -1,6 +1,28 @@
 # Architecture
 
-This page is aimed at developers working on or extending the project.
+This page is aimed at developers working on or extending the project. It describes
+version 1.7.0, where the interface is written in HTML, CSS and JavaScript and shown in a
+pywebview window, while Python keeps all download logic.
+
+---
+
+## Overview
+
+```
++---------------------------------+        +-------------------------------+
+| frontend/  (HTML, CSS, JS)      |        | Python                        |
+|  views, components, state       | -----> | api.py      window.pywebview  |
+|  i18n, settings schema          |  calls |             .api methods      |
+|                                 | <----- | events.py   evaluate_js       |
+|  window.__bridge.emit(...)      | events | services.py per-service logic |
++---------------------------------+        | downloader.py yt-dlp, Spotify |
+        rendered by WebView2               +-------------------------------+
+```
+
+The page calls methods of the Python `Api` object. Every call returns
+`{"ok": true, "data": ...}` or `{"ok": false, "error": ..., "title": ..., "kind": ...}`.
+Python pushes progress, status and log events the other way through
+`window.__bridge.emit(name, payload)`.
 
 ---
 
@@ -8,29 +30,31 @@ This page is aimed at developers working on or extending the project.
 
 ```
 DeuMediaDownloader/
-├── main.py          Entry point, dependency check, launcher loop
-├── ui.py            Launcher, three downloader windows, dialogs, widgets
+├── main.py          Entry point, dependency check, creates the pywebview window
+├── api.py           Object exposed to JavaScript (window.pywebview.api)
+├── events.py        Pushes events from Python threads to the page
+├── services.py      Per-service runtimes: resolve URL, queue tasks, forward updates
 ├── downloader.py    Spotify API, yt-dlp logic, task managers for all three sources
+├── errors.py        Short, translated versions of download errors for the queue
 ├── converter.py     FFmpeg discovery, metadata and cover embedding via mutagen
-├── config.py        Version, formats, colors, translations, configuration I/O
-├── assets.py        SVG to icon rendering for the platform logos
+├── clipboard.py     Windows clipboard access for the Paste button
+├── config.py        Version, formats, translations, configuration I/O
 ├── build.py         Fully automated build: PyInstaller plus Inno Setup
 ├── installer.iss    Inno Setup script
-├── img/
-│   ├── app.ico      Windows icon
-│   └── app-icon.svg Source icon
-└── tools/
-    └── svg_to_ico.py  Convert SVG to ICO
+├── DeuMediaDownloader.spec   PyInstaller spec
+├── frontend/        The interface (see below)
+├── img/             Windows icon and its SVG source
+├── tests/           pytest tests for the backend
+└── tools/           Smoke test, mock data generator, icon helpers
 ```
 
 Dependency direction:
 
 ```
-main.py  ->  ui.py  ->  downloader.py  ->  converter.py
-               |             |                  |
-               +-------------+------------------+---> config.py
-               |
-               +---> assets.py
+main.py -> api.py -> services.py -> downloader.py -> converter.py
+              |            |              |               |
+              +------------+--------------+---------------+---> config.py
+              +---> events.py
 ```
 
 `config.py` has no internal project dependencies and is therefore the bottom layer.
@@ -39,27 +63,68 @@ main.py  ->  ui.py  ->  downloader.py  ->  converter.py
 
 ## main.py
 
-Three jobs:
-
-1. **Dependency check**: uses `importlib.util.find_spec` to verify that `customtkinter`,
+1. **Dependency check**: uses `importlib.util.find_spec` to verify that `webview`,
    `spotipy`, `yt_dlp`, `mutagen` and `requests` are available. If something is missing, a
-   Tkinter dialog shows the matching `pip install` command. The check is skipped when
+   message box shows the matching `pip install` command. The check is skipped when
    `sys.frozen` is set, that is, inside the compiled EXE.
-2. **FFmpeg check**: the result is passed to every window as `ffmpeg_available`.
-3. **Launcher loop**:
+2. **FFmpeg check**: the result is passed on as `ffmpeg_ok`.
+3. **Window**: `create_app()` builds the `Emitter`, the `Api` and a frameless pywebview
+   window (720 by 330 pixels for the launcher). Rounded corners on Windows 11 are requested
+   through `DwmSetWindowAttribute`.
+4. `webview.start(http_server=True)` serves the `frontend/` folder over a local HTTP
+   server, which the JavaScript ES modules need.
 
-```python
-while True:
-    choice = LauncherApp().run()
-    if not choice:
-        break
-    went_back = <MatchingDownloader>(...).run()
-    if not went_back:
-        break
-```
+---
 
-Each downloader returns whether it was left through the back arrow. Only then does the
-launcher appear again.
+## api.py
+
+The class `Api` is the only thing the page can call. All internal attributes are private
+so pywebview does not expose them. The `_safe` decorator turns every result or exception
+into the `{ok, data}` or `{ok: false, error}` envelope.
+
+| Group | Methods |
+|---|---|
+| Startup | `bootstrap` (strings, config, format lists, running tasks) |
+| Configuration | `save_config`, `save_settings` |
+| Downloads | `submit`, `pause_task`, `resume_task`, `cancel_task`, `clear_done` |
+| System | `pick_folder`, `pick_file`, `paste`, `open_folder`, `open_url` |
+| Window | `minimize`, `toggle_maximize`, `get_rect`, `resize_to`, `close`, `set_view`, `save_geometry` |
+| Cleanup | `clear_data`, `uninstall_ffmpeg`, `uninstall_app` |
+
+Because the window is frameless, resizing is done by JavaScript edge handles that call
+`get_rect` and `resize_to`. Window sizes are `LAUNCHER_SIZE` (720 by 330), `TOOL_DEFAULT_SIZE`
+(820 by 720) and `TOOL_MIN_SIZE` (700 by 600); positions are stored under `sp_win_geo`,
+`yt_win_geo`, `tt_win_geo` and `launcher_pos`.
+
+---
+
+## events.py
+
+`Emitter.emit(name, payload)` serializes the payload and runs
+`window.__bridge.emit(...)` with `evaluate_js`. Progress events are throttled to about ten
+per second per task so a fast download does not flood the page. Events that arrive before
+the page has started listening are buffered.
+
+Events used by the page: `task_added`, `task_status`, `task_progress`, `log`,
+`resolve_done`, `resolve_error`.
+
+---
+
+## services.py
+
+A `ServiceSpec` describes one downloader (Spotify, YouTube, TikTok): its configuration key
+prefix, how to resolve a URL into entries, how to build a task and how to name it in the
+queue. A `ServiceRuntime` runs the spec:
+
+- `submit()` validates the input and resolves the URL in a background thread, creates one
+  task per entry and hands it to the manager.
+- Task callbacks are forwarded as events. `serialize_task()` builds the payload the queue
+  shows: id, name, format, file extension, status, label, progress and error.
+- `pause()`, `resume()` and `cancel()` set the task's `stop` flag and re-queue or finish
+  it, see below.
+- When everything is finished and "Open Folder When Done" is on, the output folder opens.
+- For a failed task the full error goes to the log, to the tooltip and to stderr; the
+  queue label uses `errors.short_error()`.
 
 ---
 
@@ -71,12 +136,14 @@ The core. Three parallel and deliberately separate paths for Spotify, YouTube an
 
 | Element | Purpose |
 |---|---|
-| `DownloadStatus` | Enum: QUEUED, SEARCHING, DOWNLOADING, CONVERTING, EMBEDDING, DONE, ERROR |
+| `DownloadStatus` | Enum: QUEUED, SEARCHING, DOWNLOADING, CONVERTING, EMBEDDING, DONE, ERROR, PAUSED, CANCELLED |
 | `_sanitize()` | Windows-safe filenames, pipe and colon become Unicode lookalikes |
 | `_apply_template()` | Applies the naming scheme, removes empty brackets and separators |
 | `_ffmpeg_opts()` | Sets `ffmpeg_location` for yt-dlp when FFmpeg was found |
 | `_RATE_MAP` | Maps the limit labels (1M, 5M, 10M, 50M) to byte values |
-| `_THUMBNAIL_EMBED_EXTS` | Extensions yt-dlp's `EmbedThumbnail` postprocessor actually supports; embedding is skipped otherwise instead of raising (WAV is the practical case) |
+| `_audio_postprocessor()` | Builds the yt-dlp postprocessor for an audio format: `FFmpegExtractAudio` (codec `vorbis` for OGG) or `FFmpegVideoConvertor` for AIFF |
+| `_merge_opts()` | Sets `merge_output_format` so a video ends up in the container that was picked |
+| `_THUMBNAIL_EMBED_EXTS` | Extensions yt-dlp's `EmbedThumbnail` postprocessor supports; embedding is skipped otherwise instead of raising (WAV and AIFF are the practical cases) |
 | `_tiktok_cookie_opts()` | Builds the yt-dlp `cookiefile`/`cookiesfrombrowser` option from `tt_cookies_file` / `tt_cookies_browser`; the file takes priority when both are set |
 | `_friendly_tiktok_error()` | Rewrites known raw yt-dlp error strings (DPAPI decrypt failure, browser cookie database not found) into translated, actionable messages via `T()` |
 
@@ -85,40 +152,55 @@ The core. Three parallel and deliberately separate paths for Spotify, YouTube an
 | Class | Fields (excerpt) |
 |---|---|
 | `TrackInfo` | `track_id`, `title`, `artist`, `album`, `cover_url`, `duration_ms`, `year` |
-| `DownloadTask` | `task_id`, `track`, `output_dir`, `format_name`, `status`, `progress`, callbacks |
-| `YouTubeTask` | `task_id`, `url`, `title`, `output_dir`, `format_name`, `status`, `progress`, callbacks |
+| `DownloadTask` | `task_id`, `track`, `output_dir`, `format_name`, `status`, `progress`, `stop`, `run_id`, callbacks |
+| `YouTubeTask` | `task_id`, `url`, `title`, `output_dir`, `format_name`, `status`, `progress`, `stop`, `run_id`, callbacks |
 | `TikTokTask` | same as `YouTubeTask` |
 
 Every task carries three optional callbacks: `on_progress`, `on_status` and `on_done`.
-The UI hooks into them and forwards the calls into the Tk thread via `root.after(0, ...)`.
+`services.py` hooks into them and forwards the calls as events.
 
 ### The manager
 
 All three managers (`SpotifyDownloadManager`, `YouTubeDownloadManager`,
-`TikTokDownloadManager`) follow the same pattern:
+`TikTokDownloadManager`) derive from `_TaskManager`:
 
 ```python
-class XDownloadManager:
-    def __init__(self, max_workers=2, ffmpeg_ok=True):
-        self._pending = queue.Queue()
-        threading.Thread(target=self._dispatch_loop, daemon=True).start()
-
-    def submit(self, task):
-        self._pending.put(task)
-
-    def _dispatch_loop(self):
-        while True:
-            task = self._pending.get()
-            # wait until a slot is free
-            # then start a dedicated thread for the task
+class _TaskManager:
+    def __init__(self, max_workers=2, ffmpeg_ok=True): ...
+    def submit(self, task): ...       # bumps task.run_id and queues (task, run_id)
+    def _dispatch_loop(self): ...     # waits for a free slot, starts one thread per task
+    def _run(self, task): ...         # implemented by the subclass
 ```
 
 A dispatcher thread pulls tasks from a queue and starts one daemon thread per task as soon
 as a slot frees up. A counter under a lock caps the concurrency, the wait loop polls every
-200 milliseconds.
+200 milliseconds. Every `submit` gets a new `run_id`, so an older queue entry of the same
+task (for example from before a pause) is recognized as stale and skipped, as is an entry
+of a task that was paused or cancelled while it waited.
 
-`DownloadManager` is an alias for `SpotifyDownloadManager` and exists only for backwards
-compatibility.
+### Pause, resume and cancel
+
+The user action sets `task.stop` to `"pause"` or `"cancel"`. The yt-dlp progress hook
+calls `_check_stop()`, which raises `TaskInterrupted` (a subclass of yt-dlp's
+`DownloadCancelled`, so yt-dlp aborts at once without trying other formats).
+
+| Action | Effect |
+|---|---|
+| Pause | The task keeps its work folder with the `.part` file and its progress. It shows "Paused" |
+| Resume | The task is queued again and yt-dlp continues from the `.part` file. If YouTube answers HTTP 416, `_run_ydl` deletes the partial files and starts over once |
+| Cancel | The work folder is deleted, the entry shows "Cancelled" |
+
+Pause and cancel are available while a task is queued, searching or downloading. While
+FFmpeg converts or tags the file, the buttons are disabled.
+
+### Work folder
+
+Every download writes into its own hidden folder next to the output folder, named
+`.dmd-<first 8 characters of the task id>`. `_publish_result()` moves the finished file
+into the output folder and removes the work folder; `remove_partial_files()` removes it
+after a cancel or an error. Without this, the same song queued in two formats at the same
+time would share one temporary file (`Song.webm`) and one of the tasks would fail with
+`WinError 32`.
 
 ### Spotify path
 
@@ -142,10 +224,13 @@ compatibility.
 - `get_album_tracks()` fetches cover art and year once from the album and attaches them to
   every track, because `album_tracks()` does not include those fields.
 
-`_find_best_youtube_match()` is the heart of match quality: query five search results and
-return the one with the smallest duration difference from the Spotify duration. If the
-duration is missing, the first result is taken. If the search returns nothing, there is a
-fallback to a simple single-result search.
+`_find_best_youtube_match()` is the heart of match quality. It tries the queries from
+`_search_queries()` in order: first `Artist - Title` with all artists, then each artist
+alone (YouTube often finds nothing for a joined string such as `HARDX, NX!ZE - ELECTROSOULS`).
+For every query it takes the top five results and `_pick_by_duration()` returns the one
+with the smallest difference from the Spotify duration. If no query finds anything, a
+`LookupError` ("No YouTube match found for: ...") is raised instead of handing yt-dlp an
+empty search.
 
 ### Progress model
 
@@ -163,56 +248,25 @@ transitions.
 
 ### Error handling
 
-Every `download_*` function wraps the whole flow in a `try/except`. On failure the status
-is set to `ERROR`, the message is stored in `error_msg`, and `on_done` is still called so
-the UI does not treat the entry as hanging. An error in one task does not affect other
-tasks.
+Every `download_*` function wraps the whole flow in a `try/except`. On failure the work
+folder is removed, the status is set to `ERROR`, the message is stored in `error_msg`, and
+`on_done` is still called so the UI does not treat the entry as hanging. An error in one
+task does not affect other tasks.
 
-If the expected target file is not found after the download, a glob for the filename with
-any extension runs before a `FileNotFoundError` is raised. That covers cases where the
-postprocessor produced a different extension.
+If the expected target file is not in the work folder after the download, the biggest file
+that is not a leftover (`.part`, thumbnail) is taken instead. Only when there is none does
+the task fail with "Downloaded file not found."
 
 ---
 
-## ui.py
+## errors.py
 
-By far the largest file. Structure:
-
-| Area | Classes |
-|---|---|
-| Helper functions | `_fix_scroll_ghosting`, `_bring_to_front`, `_center_geometry`, `_apply_win11_rounded`, `_apply_taskbar_button` |
-| Shared widgets | `CustomDropdown` |
-| Spotify | `SettingsDialog`, `QueueItemWidget`, `DeuMediaDownloaderApp` |
-| YouTube | `YouTubeSettingsDialog`, `YouTubeQueueItemWidget`, `YouTubeDownloaderApp` |
-| TikTok | `TikTokSettingsDialog`, `TikTokQueueItemWidget`, `TikTokDownloaderApp` |
-| Launcher | `LauncherApp` |
-
-### Frameless windows
-
-All windows use `overrideredirect(True)` and draw their own title bar. That requires
-several Windows-specific interventions through `ctypes`:
-
-- `_apply_win11_rounded()` sets the DWM attribute for rounded corners.
-- `_apply_taskbar_button()` makes sure the window still gets a taskbar entry despite
-  `overrideredirect`.
-- `_bring_to_front()` pulls the window to the foreground on startup.
-- Dragging, minimizing and maximizing are handled by custom title bar handlers.
-
-Windows start at alpha 0, get built, and are only then made visible. That way no widget
-assembly is ever visible to the user.
-
-### Scroll ghosting
-
-`_fix_scroll_ghosting()` works around a CustomTkinter problem where widget remnants stay
-on screen while scrolling. The function hooks into `yscrollcommand` and forces a repaint
-via `InvalidateRect` and `UpdateWindow`. The history of this fix spans several versions
-between v1.4.7 and v1.5.3.
-
-### Threading rule
-
-Network and file access always run in background threads. Every message back to the UI
-goes through `self._root.after(0, lambda: ...)`. This rule applies project-wide and must
-not be broken, otherwise Tk freezes or crashes.
+`short_error(message)` turns a raw error into a few translated words for the queue, for
+example "Video unavailable", "HTTP error 403", "File in use" or "Cannot write file". The
+rules are regular expressions checked in a fixed order (a private video is checked before
+"sign in", because YouTube's private-video text contains both). Unknown errors fall back to
+the first line without yt-dlp's `ERROR: [youtube] id:` prefix, cut at 45 characters. The
+complete message always stays in the log.
 
 ---
 
@@ -223,9 +277,9 @@ Two areas of responsibility.
 **Finding FFmpeg**: `find_ffmpeg()` searches the `PATH`, the winget package directory and
 three common installation paths. It returns the full path to `ffmpeg.exe` or `None`.
 
-**Writing metadata**: `embed_metadata()` dispatches by file extension to five specialized
-functions for MP3, FLAC, OGG, M4A and WAV. The format differences are substantial, ID3
-frames versus Vorbis comments versus iTunes atoms, hence the separate implementations.
+**Writing metadata**: `embed_metadata()` dispatches by file extension to six specialized
+functions for MP3, FLAC, OGG, M4A, WAV and AIFF. The format differences are substantial,
+ID3 frames versus Vorbis comments versus iTunes atoms, hence the separate implementations.
 `fetch_cover()` downloads the cover image via `requests` with a 10 second timeout and
 returns `None` on any error.
 
@@ -233,30 +287,71 @@ returns `None` on any error.
 
 ## config.py
 
-Pure data layer without logic:
+Pure data layer without much logic:
 
 | Area | Contents |
 |---|---|
 | `APP_VERSION` | The single place for the version number |
-| `AUDIO_FORMATS`, `VIDEO_FORMATS` | Format definitions including yt-dlp selectors |
-| `COLORS` | GitHub dark style palette with Spotify green as the accent |
+| `_AUDIO_SPEC`, `_VIDEO_SPEC` | Two small tables the format lists are generated from |
+| `AUDIO_FORMATS`, `VIDEO_FORMATS` | One flat entry per combination (`"MP3 (320 kbps)"`) including yt-dlp selectors; these names are what is stored in the configuration |
+| `AUDIO_GROUPS`, `VIDEO_GROUPS` | The same data grouped by format for the two dropdowns |
 | `STRINGS` | Translations for `en` and `de` |
+| `WIKI_PAGES` | Links to the tutorial pages in this wiki |
 | `DEFAULT_CONFIG` | Defaults for every key |
 | `load_config()`, `save_config()` | JSON I/O with a merge over the defaults |
 | `T(key)` | Translation function with a fallback to English |
 
-A new configuration key is only ever added to `DEFAULT_CONFIG`, the merge in
-`load_config()` handles migration of existing installations by itself.
+A new quality step is one number in a spec table. A new configuration key is only ever
+added to `DEFAULT_CONFIG`, the merge in `load_config()` handles migration of existing
+installations by itself.
 
 ---
 
-## assets.py
+## frontend/
 
-Renders `img/app-icon.svg` at runtime into `CTkImage` objects for the three platform
-logos. It contains a custom SVG path parser that resolves `translate` transforms and
-scales the path commands, plus `aggdraw` for antialiased output. `warmup_icons()` is
-called in a background thread when the launcher starts so the `lru_cache`d icons are
-already available when a downloader opens.
+Vanilla ES modules, no framework and no build step.
+
+| File or folder | Purpose |
+|---|---|
+| `index.html`, `css/` | Page shell and styles (`base.css`, `components.css`, `views.css`, `settings.css`) |
+| `js/main.js` | Entry point: bootstrap, navigation between launcher and downloaders |
+| `js/bridge.js` | Calls to the Python `Api` and the incoming event channel |
+| `js/mock-bridge.js`, `mock/` | Simulated backend for working on the interface without Python |
+| `js/store.js`, `js/state.js` | Small observable state |
+| `js/i18n.js` | `T(key)` on the JavaScript side |
+| `js/dom.js` | `h()` element builder that only ever sets `textContent`, never `innerHTML` |
+| `js/services.js` | Per-service accent colors, icons and config keys |
+| `js/settings-schema.js` | Declarative description of the three settings dialogs |
+| `js/formats.js` | Logic behind the format and quality dropdowns |
+| `js/task-actions.js` | Which pause, resume and cancel buttons a status shows |
+| `js/views/` | `launcher.js` and `tool-view.js` (shared by all three downloaders) |
+| `js/components/` | Titlebar, dropdown, queue item, log panel, modal, settings dialog, resize handles |
+| `tests/` | Unit tests for the pure logic (`node --test`) |
+
+Every text that comes from Python or from a downloaded title is set as a text node, so a
+video title can never inject markup.
+
+To work on the interface without Python:
+
+```bash
+python -m http.server --directory frontend
+```
+
+and open `index.html?mock=1` (add `&lang=de` for German). A simulated backend answers the
+API calls.
+
+---
+
+## Tests
+
+```bash
+python -m pytest                          # backend tests
+node --test frontend/tests/*.test.mjs     # frontend unit tests
+python tools/smoke_test.py                # drive the real window (no downloads)
+```
+
+`tools/smoke_test.py` starts the real pywebview window with an isolated configuration and
+checks navigation, settings and the format dropdowns through `evaluate_js`.
 
 ---
 
@@ -266,12 +361,10 @@ The existing pattern can be reused for a fourth source like this:
 
 1. In `downloader.py`: add `is_x_url()`, `XTask`, `extract_x_entries()`,
    `download_x_task()` and `XDownloadManager` following the TikTok example.
-2. In `config.py`: add keys with their own prefix to `DEFAULT_CONFIG` and translations to
+2. In `services.py`: add a `ServiceSpec` and register it in `build_runtimes()`.
+3. In `config.py`: add keys with their own prefix to `DEFAULT_CONFIG` and translations to
    `STRINGS` for both languages.
-3. In `ui.py`: add `XQueueItemWidget`, `XSettingsDialog` and `XDownloaderApp`, most easily
-   modeled on the TikTok variants.
-4. In `assets.py`: add an icon function.
-5. In `ui.py`: hook a fourth card into `LauncherApp._build_ui()`.
-6. In `main.py`: add a new branch to the launcher loop.
+4. In `frontend/`: add the service to `js/services.js`, its settings to
+   `js/settings-schema.js`, a card to `js/views/launcher.js` and an icon to `img/`.
 
 Then run the build process from [[Build and Release|Build-and-Release]].

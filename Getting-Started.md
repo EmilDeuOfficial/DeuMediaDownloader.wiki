@@ -7,17 +7,20 @@ you want to use.
 
 ## The launcher
 
-A window of 720 by 360 pixels with three cards:
+A small frameless window (720 by 330 pixels) with three cards, one per service:
 
-| Card | Description | Color |
-|---|---|---|
-| Spotify | Tracks, playlists and albums | Green `#1DB954` |
-| YouTube | Videos and playlists | Red `#CC2222` |
-| TikTok | Videos and audio | Pink `#EE1D52` |
+| Card | Description |
+|---|---|
+| Spotify | Tracks, playlists and albums (audio) |
+| YouTube | Videos and playlists, as video or as audio |
+| TikTok | Videos and audio |
 
-The window position is remembered (`launcher_pos` in the configuration). If you leave a
-downloader through the back arrow you return to the launcher. If you close it with the X
-the app exits completely.
+Click a card to open that downloader. The launcher window position is remembered
+(`launcher_pos` in the configuration). If you leave a downloader through the back arrow you
+return to the launcher. If you close it with the X the app exits completely.
+
+The downloader window can be moved by its title bar, resized at the edges and maximized
+with the maximize button. Size and position are remembered per downloader.
 
 ---
 
@@ -26,6 +29,9 @@ the app exits completely.
 The YouTube and TikTok downloaders work right away. The **Spotify downloader** needs your
 own API credentials once, because the app reads title, artist, album, year, duration and
 cover art through the official Spotify Web API.
+
+A step-by-step version with all details is on the [[Spotify API Setup|Spotify-API-Setup]]
+page (also linked from the app's settings).
 
 ### Step 1: Create an app in the Spotify dashboard
 
@@ -71,7 +77,8 @@ Using Spotify as the example:
 
 1. In Spotify, right-click a track, album or playlist and copy the link.
 2. Click **Paste** in the downloader or insert the URL manually.
-3. Choose a format, for example `MP3 (320 kbps)`. See [[Formats and Quality|Formats-and-Quality]].
+3. Choose a **Format** (for example MP3) and a **Quality** (for example 320 kbps). The quality
+   list changes with the format, see [[Formats and Quality|Formats-and-Quality]].
 4. Set an output folder with **Browse**. The default is
    `%USERPROFILE%\Music\Spotify Downloads`.
 5. Click **Download**.
@@ -87,8 +94,19 @@ Resolve URL  ->  fill the queue  ->  for each track:
     Done
 ```
 
-The queue shows a progress bar and the current status for each entry, the log panel below
-shows all messages. **Clear Done** removes finished entries.
+The queue shows a progress bar and the current status for each entry. Every entry has a
+pause (or resume) button and a cancel button, and a small label with the file extension
+next to the name. The log panel below shows all messages. **Clear Done** removes finished
+entries.
+
+### Downloading a video
+
+YouTube and TikTok can save the video itself, not only the sound:
+
+1. Open the YouTube or TikTok downloader and paste the video URL.
+2. Switch **Type** to **Video**.
+3. Pick a format (MP4 plays everywhere) and a quality (up to 4K).
+4. Click **Download**.
 
 ---
 

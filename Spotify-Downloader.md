@@ -17,22 +17,30 @@ the "API Credentials Required" message.
 
 ```
 +------------------------------------------------------------------+
-| DeuMediaDownloader  v1.6.3                     [gear] [_][#][X]  |
+| <- DeuMediaDownloader                          [gear] [_][#][X]  |
 +------------------------------------------------------------------+
 | Spotify URL  [.........................] [Paste] [Clear]         |
 +------------------------------------------------------------------+
-| Format [MP3 (320 kbps)]  Save to [...] [Browse]  [Download]      |
+| Format [MP3]  Quality [320 kbps]                                 |
+| Save to [......................] [Browse]  [Download]            |
 +------------------------------------------------------------------+
-| Download Queue  (3)                              [Clear Done]    |
-|   Title - Artist                     [========--] Downloading    |
+| Download Queue  (3 items)                        [Clear Done]    |
+|   Title - Artist  MP3       [========--] Downloading  [||] [x]   |
 +------------------------------------------------------------------+
 | Log                                                    [Clear]   |
 +------------------------------------------------------------------+
 ```
 
 The window is drawn without a system frame and has its own title bar. It can be dragged,
-minimized and maximized by double-clicking the title bar. Size and position are stored in
+resized at its edges, minimized and maximized. Size and position are stored in
 `sp_win_geo` and restored on the next start.
+
+Pick a **Format** and a **Quality** in the two dropdowns (see
+[[Formats and Quality|Formats-and-Quality]]). For the lossless formats FLAC, AIFF and WAV
+the quality dropdown is greyed out, there is only "Lossless".
+
+Every queue entry shows the file extension next to its name, a status text, a progress bar
+and two buttons: pause (or resume) and cancel.
 
 ---
 
@@ -82,16 +90,18 @@ API.
 4. **Searching**
    Five YouTube results for `Artist - Title` are queried and the one whose duration is
    closest to the Spotify duration wins. This noticeably reduces wrong matches such as
-   live versions, remixes or videos with long intros. If the search returns nothing, the
-   app falls back to a simple single-result search.
+   live versions, remixes or videos with long intros. If the search returns nothing (this
+   happens for tracks with several artists), each artist is tried on its own. If nothing is
+   found at all, the entry fails with "No YouTube match".
 
 5. **Downloading**
-   yt-dlp downloads using `bestaudio/best`. The progress bar covers 0 to 80 percent here.
+   yt-dlp downloads using `bestaudio/best` into a private work folder next to the output
+   folder. The progress bar covers 0 to 80 percent here.
 
 6. **Converting**
    FFmpeg converts to the selected format and bitrate through the `FFmpegExtractAudio`
-   postprocessor. With "Normalize Audio" enabled the `loudnorm` filter is applied as well.
-   Progress 80 to 90 percent.
+   postprocessor (AIFF through the `FFmpegVideoConvertor`). With "Normalize Audio" enabled
+   the `loudnorm` filter is applied as well. Progress 80 to 90 percent.
 
 7. **Embedding metadata**
    mutagen writes title, artist, album and year. With "Embed Cover Art" enabled the album
@@ -107,10 +117,13 @@ API.
 
 The Spotify API only provides metadata, never audio data. The app therefore takes the
 metadata from Spotify and the audio track from YouTube Music. This has one practical
-consequence: the source delivers at most around 256 kbps AAC or Opus. A lossless format
-such as FLAC would only be an inflated transcode, which is why it is deliberately absent
-from the format list. WAV is included because some programs require it as an input
-format, see [[Formats and Quality|Formats-and-Quality]].
+consequence: the source delivers at most around 256 kbps AAC or Opus. The lossless formats
+(FLAC, AIFF, WAV) are available, but they only wrap that lossy audio in a lossless
+container, they do not sound better than a 320 kbps MP3. See
+[[Formats and Quality|Formats-and-Quality]].
+
+The Spotify downloader saves audio only. To save a music video, use the
+[[YouTube Downloader|YouTube-Downloader]] in **Video** mode.
 
 ---
 
@@ -124,13 +137,16 @@ format, see [[Formats and Quality|Formats-and-Quality]].
 | Converting | FFmpeg is converting to the target format |
 | Embedding | mutagen is writing tags and cover art |
 | Done | The file is in the output folder |
-| Error | The cause is shown in the log |
+| Paused | Paused by you, the partial file is kept and resuming continues from it |
+| Cancelled | Cancelled by you, the partial files are removed |
+| Error | A short reason is shown in the queue, the complete message is in the log and in the tooltip |
 
 ---
 
 ## Spotify downloader settings
 
-Gear icon in the top right, "Settings" tab:
+Gear icon in the top right, "Settings" tab (a link to the [[Spotify API Setup|Spotify-API-Setup]]
+tutorial is at the top of the dialog):
 
 | Option | Default | Effect |
 |---|---|---|
@@ -153,8 +169,9 @@ The full reference of all keys is in [[Settings]].
 
 - **Large playlists**: raise concurrent downloads to 3 or 4. Much higher values give
   little benefit because YouTube throttles beyond a certain rate.
-- **Resuming**: if a run breaks off, simply queue the same URL again. With "Skip Existing
-  Files" enabled, finished tracks are skipped.
+- **Resuming**: use the pause and resume buttons of an entry. If the app was closed in the
+  meantime, simply queue the same URL again. With "Skip Existing Files" enabled, finished
+  tracks are skipped.
 - **Wrong match**: if the duration comparison still picks the wrong video, download that
   track individually through the [[YouTube Downloader|YouTube-Downloader]] using the
   specific video URL.

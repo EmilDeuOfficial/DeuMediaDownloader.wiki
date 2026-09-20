@@ -2,6 +2,13 @@
 
 ---
 
+### Can it download videos, or only music?
+
+Both. YouTube and TikTok can save the video itself as MP4, MOV, AVI, MKV or WebM, up to 4K
+(2160p). Switch **Type** to **Video**, then pick a format and a quality. Audio is available
+as MP3, AAC, OGG Vorbis, FLAC, AIFF and WAV. Only the Spotify downloader is audio only,
+because Spotify has no video. See [[Formats and Quality|Formats-and-Quality]].
+
 ### Is the app free?
 
 Yes. The source code is public in the repository, there are no paid features and no ads.
@@ -28,10 +35,12 @@ The Spotify Web API only serves metadata, never audio data. The protected audio 
 not accessible through the official API. The app therefore combines Spotify metadata with
 the best matching YouTube source.
 
-### Why is there no FLAC?
+### Do the lossless formats (FLAC, AIFF, WAV) sound better than MP3?
 
-Because the source is lossy. Converting to FLAC would only make the file larger without
-improving quality. The full reasoning is in [[Formats and Quality|Formats-and-Quality]].
+No. The source is lossy (YouTube, at best about 256 kbps), so a lossless file is a lossless
+container around lossy audio. It is larger but sounds the same as a 320 kbps MP3. The
+formats are there for compatibility and archiving. The full reasoning is in
+[[Formats and Quality|Formats-and-Quality]].
 
 ### Is the quality identical to Spotify's?
 
@@ -44,10 +53,11 @@ small.
 In the Spotify downloader the "Skip Existing Files" option applies, which is on by
 default. In YouTube and TikTok an already existing target file is always skipped.
 
-### Can I cancel a running download?
+### Can I pause or cancel a download?
 
-Not an individual entry. You can close the downloader though, which ends all threads since
-they run as daemon threads.
+Yes, every queue entry has a pause (or resume) button and a cancel button. Pausing keeps
+the partial file and resuming continues from it. Cancelling removes the partial files. The
+buttons are greyed out while FFmpeg converts or tags the file.
 
 ### How many downloads run at the same time?
 
@@ -61,15 +71,15 @@ finished tracks are skipped.
 
 ### Can I use Spotify, YouTube and TikTok at the same time?
 
-Not in one session, exactly one downloader window is open at a time. You can however start
-the app multiple times.
+Not in one window, exactly one downloader is open at a time, but downloads keep running
+while you look at the log or queue. You can also start the app multiple times.
 
 ### Does the app run on macOS or Linux?
 
 The Python code is mostly platform independent, but several areas are Windows specific:
-the winget calls for FFmpeg, `os.startfile()` for opening the output folder, and the DWM
-and taskbar interventions through `ctypes`. Only Windows 10 and 11 are tested and
-supported.
+the winget calls for FFmpeg, `os.startfile()` for opening the output folder, the clipboard
+access and the window tweaks through `ctypes`, and the Microsoft Edge WebView2 Runtime that
+draws the interface. Only Windows 10 and 11 are tested and supported.
 
 ### Where do files end up by default?
 

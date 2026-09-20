@@ -25,7 +25,10 @@ install it via winget if it is missing.
 Change code
     |
     v
-Bump the version in config.py
+Bump the version (config.py, installer.iss, README badge)
+    |
+    v
+Run the tests
     |
     v
 PyInstaller  ->  dist/DeuMediaDownloader.exe
@@ -47,12 +50,19 @@ gh release create  (installer only as the asset)
 
 ## Step 1: Bump the version
 
-One single place:
+The version lives in three places that have to match:
 
 ```python
 # config.py
-APP_VERSION = "1.6.3"
+APP_VERSION = "1.7.0"
 ```
+
+```
+; installer.iss
+#define MyAppVersion "1.7.0"
+```
+
+and the version badge at the top of `README.md`.
 
 Scheme:
 
@@ -62,25 +72,34 @@ Scheme:
 | New feature | 1.5.11 becomes 1.6.0 |
 | Breaking change or major rewrite | 1.5.11 becomes 2.0.0 |
 
-The version number automatically appears in the Spotify downloader window title, because
-`STRINGS` interpolates it directly from `APP_VERSION`.
+`APP_VERSION` is what the backend reports to the interface; the installer version is what
+Windows shows under Apps.
+
+Run the tests before building:
+
+```bash
+python -m pytest
+node --test frontend/tests/*.test.mjs
+python tools/smoke_test.py
+```
 
 ---
 
 ## Step 2: Build the EXE
 
 ```bash
-pyinstaller --noconfirm --onefile --windowed --name "DeuMediaDownloader" --icon "img/app.ico" --add-data "img;img" main.py
+pyinstaller --clean DeuMediaDownloader.spec
 ```
 
 Output: `dist/DeuMediaDownloader.exe`
 
-| Flag | Effect |
-|---|---|
-| `--onefile` | Pack everything into a single EXE |
-| `--windowed` | No console window on start |
-| `--icon` | Application icon |
-| `--add-data "img;img"` | Bundle the image folder |
+The spec file `DeuMediaDownloader.spec` sets one file, no console window and the icon. It
+bundles the `frontend/` folder and `img/app.ico`, collects everything of `webview`,
+`yt_dlp`, `curl_cffi` and `spotipy` (they load code and data dynamically) and excludes
+packages the app does not use (`tkinter`, `customtkinter`, `PIL`, `aggdraw`, `pytest`).
+
+Close a running `DeuMediaDownloader.exe` before building, Windows keeps the file locked and
+the build fails with a permission error.
 
 > Important: every runtime dependency has to actually be installed in the build
 > environment (`pip install -r requirements.txt`) before running PyInstaller, or it
@@ -110,6 +129,7 @@ What `installer.iss` takes care of:
 | Privileges | Administrator required |
 | Languages | English and German |
 | Language file | Writes `de` or `en` to `%USERPROFILE%\.spotify_downloader\language` |
+| WebView2 | Checks the registry, downloads and silently installs Microsoft's runtime when missing |
 | FFmpeg | Checks with `where ffmpeg`, installs via winget when missing |
 | Shortcuts | Start menu always, desktop optional |
 | Compression | `lzma2/ultra64` with solid compression |
@@ -136,8 +156,8 @@ corresponding exit code.
 
 ```bash
 git add .
-git commit -m "fix: v1.5.12 - short description"
-git tag -a "v1.5.12" -m "Release v1.5.12"
+git commit -m "fix: short description"
+git tag -a "v1.7.1" -m "Release v1.7.1"
 ```
 
 Prefix `fix:` for bugfixes, `feat:` for new features.
@@ -175,6 +195,7 @@ gh release create "v1.5.12" "dist/DeuMediaDownloader_Setup.exe" --title "DeuMedi
 
 ### System requirements
 - Windows 10 / 11
+- Microsoft Edge WebView2 Runtime (set up by the installer if missing)
 - FFmpeg (set up by the installer)"
 ```
 

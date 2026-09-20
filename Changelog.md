@@ -5,6 +5,27 @@ Summary of the version history. Full release notes are on the
 
 ---
 
+## v1.7.x - New interface, video up to 4K
+
+| Version | Change |
+|---|---|
+| v1.7.0 | The whole interface was rewritten in HTML, CSS and JavaScript (pywebview and the Edge WebView2 runtime), the Python backend stays. New: separate Format and Quality dropdowns, video up to 4K (2160p) and 2K (1440p), pause, resume and cancel for every download, FLAC and AIFF for audio, MOV and AVI for video, short error texts in the queue, the file extension next to each queue entry, tutorial pages in this wiki linked from the settings |
+
+Fixes in the same release:
+
+- Spotify tracks with several artists are found on YouTube (each artist is tried on its own)
+- The same title in two formats at the same time no longer fails with "file in use" (every
+  download has its own work folder)
+- OGG Vorbis downloads work, MKV downloads are really saved as `.mkv`
+- Resuming a paused YouTube download no longer fails with HTTP 416
+- Cancelling removes the partial file and the thumbnail
+
+The audio choices changed: MP3 and OGG start at 192 kbps and AAC at 192 kbps, nothing below
+129 kbps is offered any more, and video starts at 360p. Formats saved by older versions
+that no longer exist are replaced by the default.
+
+---
+
 ## v1.6.x - Spotify and TikTok reliability
 
 | Version | Change |

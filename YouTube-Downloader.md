@@ -1,22 +1,28 @@
 # YouTube Downloader
 
-Downloads single videos and complete playlists, either as audio or as video.
-No credentials required, this downloader works out of the box.
+Downloads single videos and complete playlists, either as **video** (MP4, MOV, AVI, MKV,
+WebM, up to 4K) or as **audio** (MP3, AAC, OGG, FLAC, AIFF, WAV). No credentials required, this
+downloader works out of the box.
 
 ---
 
 ## Interface
 
-Compared to the Spotify window there is an extra row with a toggle:
+Compared to the Spotify window there is an extra **Type** toggle in the options panel:
 
 ```
-Type  [ Audio ][ Video ]        Format [MP3 (256 kbps)]
-Save to [.......................] [Browse]        [Download]
+Type  [ Audio ][ Video ]   Format [MP3]   Quality [320 kbps]
+Save to [.......................]   [Browse]   [Download]
 ```
 
-The toggle decides which format list appears in the dropdown. Both states remember their
-last selected format separately (`yt_format_audio` and `yt_format_video`), so switching
-between audio and video does not lose either choice.
+The toggle decides which formats appear in the **Format** dropdown, audio or video. The
+**Quality** dropdown next to it lists the steps of the selected format. Both types remember
+their last selected format and quality separately (`yt_format_audio` and `yt_format_video`),
+so switching between audio and video does not lose either choice.
+
+Below the options panel are the download queue and the log. Every queue entry shows its
+name, the file extension, the status, a progress bar and buttons to pause, resume or
+cancel it.
 
 Window size and position are stored in `yt_win_geo`.
 
@@ -37,34 +43,41 @@ the whole playlist, use the plain `playlist?list=` URL.
 
 ---
 
-## Audio mode
+## Video mode
 
-`bestaudio/best` is downloaded and then converted with FFmpeg to the selected format.
-Available are MP3 in four bitrates, AAC, OGG Vorbis and WAV, see
-[[Formats and Quality|Formats-and-Quality]].
+Set the type to **Video**, then pick a format and a quality.
 
-With "Embed Thumbnail" enabled the video thumbnail is fetched and written into the audio
-file as cover art.
+| Format | Qualities | yt-dlp selector (shortened, `H` is the chosen height) |
+|---|---|---|
+| MP4 | 2160p (4K), 1440p (2K), 1080p, 720p, 480p, 360p | `bestvideo[height<=H][ext=mp4]+bestaudio[ext=m4a]` |
+| MOV | 2160p (4K), 1440p (2K), 1080p, 720p, 480p, 360p | same as MP4, then converted to MOV |
+| AVI | 2160p (4K), 1440p (2K), 1080p, 720p, 480p, 360p | same as MP4, then converted to AVI |
+| MKV | Best, 2160p (4K), 1440p (2K), 1080p, 720p, 480p, 360p | `bestvideo[height<=H]+bestaudio/best` |
+| WebM | Best, 2160p (4K), 1440p (2K), 1080p, 720p, 480p, 360p | `bestvideo[height<=H][ext=webm]+bestaudio[ext=webm]` |
+
+The heights are upper bounds. If a video only offers 720p, the 1080p choice also yields
+720p. Every selector has a fallback chain in case the preferred combination does not
+exist. **Best** takes the highest quality available.
+
+For **1440p (2K)** and **2160p (4K)** YouTube only offers AV1 and VP9 streams, so the
+files have those codecs inside the container you picked. They are large (about 245 MB for a
+3.5 minute video in 4K) and MOV and AVI take very long at these sizes because they are
+re-encoded. See [[Formats and Quality|Formats-and-Quality]].
+
+The video and audio tracks are merged into the container you picked. MOV and AVI are
+re-encoded with FFmpeg after the download and therefore take longer than the other
+formats. Details are in [[Formats and Quality|Formats-and-Quality]].
 
 ---
 
-## Video mode
+## Audio mode
 
-| Format | Resolution | yt-dlp selector (shortened) |
-|---|---|---|
-| MP4 (1080p) | up to 1080p | `bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]` |
-| MP4 (720p) | up to 720p | `bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]` |
-| MP4 (480p) | up to 480p | `bestvideo[height<=480][ext=mp4]+bestaudio[ext=m4a]` |
-| MP4 (360p) | up to 360p | `bestvideo[height<=360][ext=mp4]+bestaudio[ext=m4a]` |
-| MKV (Best) | highest available | `bestvideo+bestaudio/best` |
-| WebM (Best) | highest available | `bestvideo[ext=webm]+bestaudio[ext=webm]` |
+Set the type to **Audio**. `bestaudio/best` is downloaded and then converted with FFmpeg to
+the selected format: MP3, AAC or OGG Vorbis with 192 to 320 kbps, or lossless FLAC, AIFF
+or WAV, see [[Formats and Quality|Formats-and-Quality]].
 
-These values are upper bounds. If a video only offers 720p, the 1080p choice also yields
-720p. Every selector has a fallback chain in case the preferred combination does not
-exist.
-
-**MKV (Best)** simply takes the best available video plus the best audio track, so
-possibly 1440p or 2160p as well.
+With "Embed Thumbnail" enabled the video thumbnail is fetched and written into the audio
+file as cover art (MP3, FLAC, OGG and M4A).
 
 ---
 
@@ -113,18 +126,20 @@ downloads the total is twice the value.
 
 ## YouTube downloader settings
 
+Gear icon in the top right:
+
 | Section | Option | Default |
 |---|---|---|
 | Downloads | Parallel Downloads | 2 |
-| Filename | Naming scheme | `{title}` |
 | Media Processing | Embed Thumbnail | on |
 | Media Processing | Skip Sponsors (SponsorBlock) | off |
+| Media Processing | Open Folder When Done | on |
 | Subtitles | Download & Embed Subtitles | off |
 | Subtitles | Languages | `en` |
 | Network | Speed Limit | No limit |
-| Network | Open Folder When Done | on |
+| Filename | Naming scheme | `{title}` |
 
-Plus the "Uninstall & Cleanup" section, identical to the Spotify window.
+Plus the "Uninstall" tab, identical to the Spotify window.
 
 ---
 
@@ -132,8 +147,10 @@ Plus the "Uninstall & Cleanup" section, identical to the Spotify window.
 
 - **Skipped files**: if the target file already exists, the entry is marked as done
   immediately. Unlike Spotify, this cannot be turned off here.
-- **Own output folder**: as of v1.6.1 this window remembers its own output folder
-  (`yt_output_dir`), independently from the Spotify and TikTok windows.
+- **Same title, several formats**: the same video can be queued as MP3 and as MP4 at the
+  same time, every download uses its own work folder.
+- **Own output folder**: this window remembers its own output folder (`yt_output_dir`),
+  independently from the Spotify and TikTok windows.
 - **Playlist resolution**: playlists are read flat (`extract_flat`), which is fast even for
   several hundred videos. yt-dlp fetches the full information only at download time.
 - **Artist detection**: if the video title contains `" - "`, the part before it is treated

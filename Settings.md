@@ -25,6 +25,11 @@ therefore get their default value automatically without invalidating the existin
 configuration. If the file is corrupted, the app falls back to the defaults instead of
 crashing.
 
+The format keys hold one flat name that combines format and quality, for example
+`MP3 (320 kbps)`, `FLAC (Lossless)`, `MP4 (2160p)` or `MKV (Best)`. The interface shows it
+as two dropdowns. A saved name that no longer exists (for example `MP3 (128 kbps)` from an
+older version) is replaced by the default.
+
 ---
 
 ## General
@@ -48,7 +53,7 @@ under `%USERPROFILE%\Music`.
 | `spotify_client_id` | empty | Client ID from the Spotify dashboard |
 | `spotify_client_secret` | empty | Client Secret from the Spotify dashboard |
 | `output_dir` | `%USERPROFILE%\Music\Spotify Downloads` | Output folder |
-| `default_format` | `MP3 (256 kbps)` | Last selected audio format |
+| `default_format` | `MP3 (320 kbps)` | Last selected audio format and quality |
 | `concurrent_downloads` | `2` | Number of parallel downloads |
 | `sp_skip_existing` | `true` | Skip files that already exist |
 | `sp_embed_cover` | `true` | Embed album artwork into the audio file |
@@ -65,8 +70,8 @@ under `%USERPROFILE%\Music`.
 |---|---|---|
 | `yt_output_dir` | `%USERPROFILE%\Music\YouTube Downloads` | Output folder |
 | `yt_media_type` | `Audio` | Last selected mode, `Audio` or `Video` |
-| `yt_format_audio` | `MP3 (256 kbps)` | Last selected audio format |
-| `yt_format_video` | `MP4 (1080p)` | Last selected video format |
+| `yt_format_audio` | `MP3 (320 kbps)` | Last selected audio format and quality |
+| `yt_format_video` | `MP4 (1080p)` | Last selected video format and quality |
 | `yt_concurrent` | `2` | Number of parallel downloads |
 | `yt_embed_thumbnail` | `true` | Embed the video thumbnail as cover art |
 | `yt_write_subtitles` | `false` | Download and embed subtitles |
@@ -87,8 +92,8 @@ The key `yt_format` is a leftover from older versions and is no longer evaluated
 |---|---|---|
 | `tt_output_dir` | `%USERPROFILE%\Music\TikTok Downloads` | Output folder |
 | `tt_media_type` | `Video` | Last selected mode, `Audio` or `Video` |
-| `tt_format_audio` | `MP3 (256 kbps)` | Last selected audio format |
-| `tt_format_video` | `MP4 (1080p)` | Last selected video format |
+| `tt_format_audio` | `MP3 (320 kbps)` | Last selected audio format and quality |
+| `tt_format_video` | `MP4 (1080p)` | Last selected video format and quality |
 | `tt_concurrent` | `2` | Number of parallel downloads |
 | `tt_embed_thumbnail` | `true` | Embed the video cover as an image (skipped for formats yt-dlp can't embed into, e.g. WAV) |
 | `tt_rate_limit` | empty | `1M`, `5M`, `10M`, `50M` or empty for no limit |
@@ -140,7 +145,7 @@ translation is missing, the English text is used automatically.
   "sp_filename_template": "{artist} - {title}",
   "yt_output_dir": "C:\\Users\\Name\\Music\\YouTube Downloads",
   "yt_media_type": "Video",
-  "yt_format_audio": "MP3 (256 kbps)",
+  "yt_format_audio": "MP3 (320 kbps)",
   "yt_format_video": "MP4 (1080p)",
   "yt_concurrent": 2,
   "yt_embed_thumbnail": true,
@@ -153,7 +158,7 @@ translation is missing, the English text is used automatically.
   "tt_output_dir": "C:\\Users\\Name\\Music\\TikTok Downloads",
   "tt_media_type": "Video",
   "tt_format_video": "MP4 (1080p)",
-  "tt_format_audio": "MP3 (256 kbps)",
+  "tt_format_audio": "MP3 (320 kbps)",
   "tt_concurrent": 2,
   "tt_embed_thumbnail": true,
   "tt_rate_limit": "",
@@ -168,8 +173,7 @@ translation is missing, the English text is used automatically.
 
 ## Resetting
 
-Every downloader's settings have a **Clear Config Data** button in the "Uninstall &
-Cleanup" section. It removes the entire `%USERPROFILE%\.spotify_downloader` folder,
+Every downloader's settings have a **Clear Config Data** button in the "Uninstall" tab. It removes the entire `%USERPROFILE%\.spotify_downloader` folder,
 including credentials and the token cache.
 
 Alternatively delete the folder by hand. On the next start the app recreates it with the
