@@ -13,12 +13,13 @@ The same folder also holds:
 | `config.json` | All settings |
 | `language` | `de` or `en`, written by the installer |
 | `.spotify_token_cache_<client_id>` | OAuth token from Spotify, one file per Client ID |
+| `.spotify_record_token_<client_id>` | Login of the Spotify recording mode (removed by **Log out**) |
 
-The token cache file name is suffixed with the Client ID (as of v1.6.0). Switching to a
+The token cache file name is suffixed with the Client ID (as of v6.0). Switching to a
 different Client ID therefore always starts a fresh login instead of trying to reuse a
 refresh token that belongs to another client, which Spotify rejects with `invalid_client`.
 An old `.spotify_token_cache` file without a suffix may still be lying around from before
-v1.6.0; it is unused and can be deleted.
+v6.0; it is unused and can be deleted.
 
 On load, saved values are layered on top of the defaults. New keys from a new version
 therefore get their default value automatically without invalidating the existing
@@ -39,9 +40,9 @@ older version) is replaced by the default.
 | `launcher_pos` | empty | Remembered position of the launcher window |
 
 Each downloader has its own output folder key (`output_dir`, `yt_output_dir`,
-`tt_output_dir`, see below). Before v1.6.1 there was a single shared `output_dir` used by
+`tt_output_dir`, see below). Before v6.1 there was a single shared `output_dir` used by
 all three; picking a folder in one window silently changed it for the other two as well.
-As of v1.6.1 they are independent, and the two new keys default to their own subfolder
+As of v6.1 they are independent, and the two new keys default to their own subfolder
 under `%USERPROFILE%\Music`.
 
 ---
@@ -61,6 +62,12 @@ under `%USERPROFILE%\Music`.
 | `sp_open_folder` | `true` | Open the output folder when everything is finished |
 | `sp_filename_template` | `{artist} - {title}` | Naming scheme |
 | `sp_win_geo` | empty | Window size and position |
+| `sp_mode` | `download` | Active mode: `download` (YouTube match) or `record` ([[Spotify Recording|Spotify-Recording]]) |
+| `sp_rec_format` | `FLAC (Lossless)` | Last selected format and quality for recordings |
+
+The **Spotify Account** section at the top of the Spotify settings dialog shows the account
+name, whether it is Premium, and the **Log in** / **Log out** button for the recording mode.
+It has no key in `config.json`; the login is stored in `.spotify_record_token_<client_id>`.
 
 ---
 

@@ -4,6 +4,7 @@
 - [[Installation]]
 - [[Getting Started|Getting-Started]]
 - [[Spotify Downloader|Spotify-Downloader]]
+- [[Spotify Recording|Spotify-Recording]]
 - [[YouTube Downloader|YouTube-Downloader]]
 - [[TikTok Downloader|TikTok-Downloader]]
 - [[Spotify API Setup|Spotify-API-Setup]]

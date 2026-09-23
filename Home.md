@@ -6,7 +6,7 @@ the video itself as MP4, MOV, AVI, MKV or WebM. The interface is built with HTML
 JavaScript (shown through pywebview), the download core on yt-dlp, and conversion plus
 metadata embedding on FFmpeg and mutagen.
 
-Current version: **v1.7.0**
+Current version: **v7.1**
 
 ---
 
@@ -17,6 +17,7 @@ Current version: **v1.7.0**
 | Audio and video | Music as audio files, or complete videos in up to 4K (YouTube and TikTok) |
 | Three downloaders | Spotify, YouTube and TikTok in one app, selected from a launcher |
 | Spotify | Single tracks, complete playlists and albums via the official Spotify API (audio) |
+| Spotify recording | Records the original Spotify stream instead of a YouTube match (Premium, real time) |
 | YouTube | Single videos and playlists, as audio or as video |
 | TikTok | Single videos, profiles, hashtags and sounds, as video or as audio |
 | Audio formats | MP3, AAC, OGG Vorbis (192 to 320 kbps) and lossless FLAC, AIFF and WAV |
@@ -28,6 +29,7 @@ Current version: **v1.7.0**
 | Filenames | Freely selectable naming schemes with placeholders |
 | Bilingual | German and English, language is set during setup |
 | Installer | Inno Setup installer that sets up FFmpeg and the WebView2 runtime when needed |
+| Animations | Smooth, calm animations throughout the app (off when Windows reduces animations) |
 
 ---
 
@@ -38,6 +40,7 @@ Current version: **v1.7.0**
 - [[Getting Started|Getting-Started]] - The launcher and your first download
 - [[Spotify API Setup|Spotify-API-Setup]] - Step-by-step tutorial for the Spotify credentials
 - [[Spotify Downloader|Spotify-Downloader]] - Tracks, playlists and albums
+- [[Spotify Recording|Spotify-Recording]] - Record the original Spotify stream (Premium)
 - [[YouTube Downloader|YouTube-Downloader]] - Videos and music, playlists, subtitles, SponsorBlock
 - [[TikTok Downloader|TikTok-Downloader]] - Videos, profiles, hashtags and sounds
 - [[TikTok Cookies|TikTok-Cookies]] - Step-by-step tutorial for the TikTok login cookies
@@ -68,14 +71,19 @@ Current version: **v1.7.0**
 
 ```
 main.py         Entry point, dependency check, creates the pywebview window
-api.py          Object the JavaScript side calls (window.pywebview.api)
-events.py       Pushes progress, status and log events to the page
-services.py     Per-service runtimes: resolve URL, queue tasks, pause, resume, cancel
-downloader.py   Spotify API, yt-dlp logic, task managers for all three sources
-errors.py       Short, translated error texts for the queue
-converter.py    FFmpeg discovery and metadata embedding via mutagen
-clipboard.py    Windows clipboard access for the Paste button
-config.py       Version, formats, translations, configuration file
+backend/        Python backend
+  api.py              Object the JavaScript side calls (window.pywebview.api)
+  events.py           Pushes progress, status and log events to the page
+  services.py         Per-service runtimes: resolve URL, queue tasks, pause, resume, cancel
+  downloader.py       Spotify API, yt-dlp logic, task managers for all three sources
+  record.py           Spotify recording: play, record, encode, tag
+  recorder.py         Records the audio of the hidden Spotify player only
+  spotify_session.py  Hidden Spotify player, login and playback state
+  login_page.py       Page the browser shows after the Spotify login
+  errors.py           Short, translated error texts for the queue
+  converter.py        FFmpeg discovery and metadata embedding via mutagen
+  clipboard.py        Windows clipboard access for the Paste button
+  config.py           Version, formats, translations, configuration file
 frontend/       HTML, CSS and JavaScript interface (vanilla ES modules)
 build.py        Fully automated build: PyInstaller plus Inno Setup
 ```

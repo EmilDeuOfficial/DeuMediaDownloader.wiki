@@ -15,8 +15,9 @@ Yes. The source code is public in the repository, there are no paid features and
 
 ### Do I need Spotify Premium?
 
-No. A free Spotify account is enough for the API credentials. The audio does not come from
-Spotify anyway, it comes from YouTube Music.
+Not for the normal mode. A free Spotify account is enough for the API credentials, and the
+audio comes from YouTube Music. Only [[Spotify Recording|Spotify-Recording]], which records the
+original Spotify stream, needs Premium (with a free account ads would be recorded too).
 
 ### Why do I need my own API credentials at all?
 
@@ -32,8 +33,16 @@ sent to Spotify itself. The app has no server of its own.
 ### Why does the music come from YouTube instead of Spotify?
 
 The Spotify Web API only serves metadata, never audio data. The protected audio stream is
-not accessible through the official API. The app therefore combines Spotify metadata with
-the best matching YouTube source.
+not accessible through the official API. The default mode therefore combines Spotify metadata
+with the best matching YouTube source. If you want the original Spotify audio, use
+[[Spotify Recording|Spotify-Recording]].
+
+### Why does a Spotify recording take as long as the song?
+
+It records the stream while Spotify plays it, so it cannot be faster than the song. Programs
+that advertise recording many times faster work around Spotify's copy protection instead of
+recording; this app does not do that. The next song starts right after the previous one, and
+you can keep using your PC meanwhile. For speed, use the YouTube download mode.
 
 ### Do the lossless formats (FLAC, AIFF, WAV) sound better than MP3?
 
@@ -84,8 +93,8 @@ draws the interface. Only Windows 10 and 11 are tested and supported.
 ### Where do files end up by default?
 
 Each downloader has its own folder under `%USERPROFILE%\Music`: `Spotify Downloads`,
-`YouTube Downloads` and `TikTok Downloads`. Before v1.6.1 they shared one folder; as of
-v1.6.1 each has its own, and "Browse" only changes the one for the window you're in.
+`YouTube Downloads` and `TikTok Downloads`. Before v6.1 they shared one folder; as of
+v6.1 each has its own, and "Browse" only changes the one for the window you're in.
 
 ### How do I change the language afterwards?
 

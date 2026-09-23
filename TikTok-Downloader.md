@@ -81,10 +81,10 @@ This is the reliable fallback whenever Browser Cookies doesn't work for your set
 
 ### If it still doesn't work with either option
 
-As of v1.6.3, TikTok extraction additionally needs the `curl_cffi` package so yt-dlp can
+As of v6.3, TikTok extraction additionally needs the `curl_cffi` package so yt-dlp can
 impersonate a real browser's TLS fingerprint - without it, every TikTok request is blocked
 regardless of cookies, with the same `Unexpected response from webpage request` error. This
-is bundled in the installer from v1.6.3 onward. If you run the app from source, make sure
+is bundled in the installer from v6.3 onward. If you run the app from source, make sure
 `pip install -r requirements.txt` has actually installed it
 (`pip show curl_cffi`) - it is easy to have a stale virtual environment that predates this
 requirement.

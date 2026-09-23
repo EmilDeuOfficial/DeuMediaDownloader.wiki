@@ -25,7 +25,7 @@ install it via winget if it is missing.
 Change code
     |
     v
-Bump the version (config.py, installer.iss, README badge)
+Bump the version (backend/config.py, installer.iss, README badge)
     |
     v
 Run the tests
@@ -53,24 +53,36 @@ gh release create  (installer only as the asset)
 The version lives in three places that have to match:
 
 ```python
-# config.py
-APP_VERSION = "1.7.0"
+# backend/config.py
+APP_VERSION = "1.7.1"
 ```
 
 ```
 ; installer.iss
-#define MyAppVersion "1.7.0"
+#define MyAppVersion "1.7.1"
 ```
 
-and the version badge at the top of `README.md`.
+and the version badge at the top of `README.md` (which uses the short form, `v7.1`).
+
+### Version names
+
+Internally the version has three parts, `1.MINOR.PATCH`, because Windows and the installer
+need that. Everywhere people read it, the leading `1.` is dropped:
+
+| Where | Form | Example |
+|---|---|---|
+| `APP_VERSION`, `installer.iss` | `1.MINOR.PATCH` | `1.7.1` |
+| Git tag | `v1.MINOR.PATCH` | `v1.7.1` |
+| Release title | `DeuMediaDownloader vMINOR.PATCH` | `DeuMediaDownloader v7.1` |
+| Release notes heading | `## DeuMediaDownloader vMINOR.PATCH - Subject` | `## DeuMediaDownloader v7.1 - Spotify recording` |
+| README badge, wiki, changelog | `vMINOR.PATCH` | `v7.1` |
 
 Scheme:
 
 | Kind of change | Example |
 |---|---|
-| Bugfix or small adjustment | 1.5.11 becomes 1.5.12 |
-| New feature | 1.5.11 becomes 1.6.0 |
-| Breaking change or major rewrite | 1.5.11 becomes 2.0.0 |
+| Bugfix or small adjustment | 1.7.1 becomes 1.7.2 (v7.1 becomes v7.2) |
+| New feature or larger change | 1.7.1 becomes 1.8.0 (v7.1 becomes v8.0) |
 
 `APP_VERSION` is what the backend reports to the interface; the installer version is what
 Windows shows under Apps.
@@ -78,7 +90,6 @@ Windows shows under Apps.
 Run the tests before building:
 
 ```bash
-python -m pytest
 node --test frontend/tests/*.test.mjs
 python tools/smoke_test.py
 ```
@@ -95,16 +106,17 @@ Output: `dist/DeuMediaDownloader.exe`
 
 The spec file `DeuMediaDownloader.spec` sets one file, no console window and the icon. It
 bundles the `frontend/` folder and `img/app.ico`, collects everything of `webview`,
-`yt_dlp`, `curl_cffi` and `spotipy` (they load code and data dynamically) and excludes
-packages the app does not use (`tkinter`, `customtkinter`, `PIL`, `aggdraw`, `pytest`).
+`yt_dlp`, `curl_cffi`, `spotipy` and `proctap` (they load code and data dynamically) and
+excludes packages the app does not use (`tkinter`, `customtkinter`, `PIL`, `aggdraw`,
+`pytest`, and `scipy`, which `proc-tap` only needs for features the recorder does not use).
 
 Close a running `DeuMediaDownloader.exe` before building, Windows keeps the file locked and
 the build fails with a permission error.
 
 > Important: every runtime dependency has to actually be installed in the build
 > environment (`pip install -r requirements.txt`) before running PyInstaller, or it
-> silently isn't bundled. This has bitten the project twice: v1.5.11 shipped without
-> `requests` and `mutagen`, and v1.6.3 shipped without `curl_cffi` for over two releases,
+> silently isn't bundled. This has bitten the project twice: v5.11 shipped without
+> `requests` and `mutagen`, and v6.3 shipped without `curl_cffi` for over two releases,
 > which broke all TikTok downloads without any error at build time - PyInstaller only
 > bundles what it can actually find, it does not warn about a package quietly missing
 > from an optional/indirect import. Run `pip install -r requirements.txt` in the exact
@@ -157,7 +169,7 @@ corresponding exit code.
 ```bash
 git add .
 git commit -m "fix: short description"
-git tag -a "v1.7.1" -m "Release v1.7.1"
+git tag -a "v1.7.2" -m "Release v7.2"
 ```
 
 Prefix `fix:` for bugfixes, `feat:` for new features.
@@ -183,7 +195,7 @@ Only the installer is published as a release asset, never the portable EXE.
 ### Bugfix
 
 ```bash
-gh release create "v1.5.12" "dist/DeuMediaDownloader_Setup.exe" --title "DeuMediaDownloader v1.5.12" --notes "## DeuMediaDownloader v1.5.12 - Bugfix
+gh release create "v1.7.2" "dist/DeuMediaDownloader_Setup.exe" --title "DeuMediaDownloader v7.2" --notes "## DeuMediaDownloader v7.2 - Bugfix
 
 ### Fix
 - What was fixed
@@ -202,7 +214,7 @@ gh release create "v1.5.12" "dist/DeuMediaDownloader_Setup.exe" --title "DeuMedi
 ### Feature
 
 ```bash
-gh release create "v1.6.0" "dist/DeuMediaDownloader_Setup.exe" --title "DeuMediaDownloader v1.6.0" --notes "## DeuMediaDownloader v1.6.0 - Feature name
+gh release create "v1.8.0" "dist/DeuMediaDownloader_Setup.exe" --title "DeuMediaDownloader v8.0" --notes "## DeuMediaDownloader v8.0 - Feature name
 
 ### New in this version
 - What was added

@@ -52,7 +52,7 @@ work, and neither does a missing or extra trailing slash.
 
 The playlist isn't yours. Spotify's API blocks reading the track list of playlists you
 don't own for apps without Extended Quota Mode, which Spotify no longer grants to personal
-apps. As of v1.6.2 the app falls back to the playlist's public embed page automatically, so
+apps. As of v6.2 the app falls back to the playlist's public embed page automatically, so
 this should no longer surface as an error - if it does, the playlist may be private (not
 just "not yours"), in which case there is no workaround. See "Playlists you don't own" in
 [[Spotify Downloader|Spotify-Downloader]] for how the fallback works and its one limitation
@@ -61,7 +61,7 @@ just "not yours"), in which case there is no workaround. See "Playlists you don'
 ### "invalid_client" when logging in
 
 The cached refresh token belongs to a different Client ID than the one currently entered in
-Settings - for example after switching to a new Spotify app. As of v1.6.0 the token cache
+Settings - for example after switching to a new Spotify app. As of v6.0 the token cache
 file name includes the Client ID, so this self-heals on the next login attempt. If you still
 see it, delete `%USERPROFILE%\.spotify_downloader\.spotify_token_cache_<client_id>` for the
 Client ID shown in Settings and try again.
@@ -91,6 +91,50 @@ with the URL of the video you want.
 | The playlist is private and not yours | There is no workaround, only public or your own playlists can be read |
 | URL copied incompletely | Paste the full URL |
 | Region lock | The track is not available in your region |
+
+---
+
+## Spotify recording
+
+### "Not logged in to Spotify"
+
+Open the Spotify settings and click **Log in** under **Spotify Account**, or click **Record**
+and accept the login offer.
+
+### "Spotify Premium is required"
+
+The recording mode only works with a Premium account. Use the YouTube download mode with a
+free account.
+
+### "Port 8888 is in use"
+
+The login waits for Spotify on `http://127.0.0.1:8888/callback`. Another program (or a
+second login attempt) uses that port. Close it and try again.
+
+### The browser shows "Login cancelled"
+
+Spotify did not grant access, for example because **Cancel** was clicked. Try the login again
+from the settings. If it keeps failing, check the Redirect URI in the dashboard, see
+[[Spotify API Setup|Spotify-API-Setup]].
+
+### "Spotify playback is not supported here" or "The Spotify player did not start"
+
+The Spotify player could not start inside the app. Make sure the Microsoft Edge WebView2
+Runtime is up to date and that **Web Playback SDK** is enabled for your app in the Spotify
+dashboard.
+
+### "Audio capture is not available"
+
+Recording only one app's audio needs Windows 10 version 2004 or newer.
+
+### "Nothing was recorded (silence)" or "The recording ended too early"
+
+Playback was interrupted, for example because the song was started on another device during
+the recording. Record the track again.
+
+### I hear the song while recording
+
+Update to v7.1 or newer, where the player runs silently.
 
 ---
 
@@ -156,7 +200,7 @@ for smaller channels.
 TikTok returned a bot-check page instead of the real one. Two different causes produce this
 exact same message:
 
-1. **Missing `curl_cffi`** (fixed in the installer as of v1.6.3). yt-dlp needs this package
+1. **Missing `curl_cffi`** (fixed in the installer as of v6.3). yt-dlp needs this package
    to impersonate a real browser's TLS fingerprint; without it, every TikTok request is
    blocked, with or without cookies. Update to the newest installer. Running from source,
    confirm it is actually installed with `pip show curl_cffi` - a virtual environment
@@ -234,7 +278,7 @@ package directory, so it usually finds the installation even without a `PATH` en
 ### "File in use" (WinError 32)
 
 Another program (a player, an editor, an antivirus scan) has the target file open. Close it
-and download again. Since v1.7.0 two downloads of the same title, for example as MP3 and as
+and download again. Since v7.0 two downloads of the same title, for example as MP3 and as
 WAV, no longer block each other: every download works in its own hidden folder
 (`.dmd-<id>`) inside the output folder and moves the finished file out at the end. If you
 find such a folder left over after a crash, it is safe to delete.

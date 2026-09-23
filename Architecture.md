@@ -1,8 +1,9 @@
 # Architecture
 
 This page is aimed at developers working on or extending the project. It describes
-version 1.7.0, where the interface is written in HTML, CSS and JavaScript and shown in a
-pywebview window, while Python keeps all download logic.
+version v7.1, where the interface is written in HTML, CSS and JavaScript and shown in a
+pywebview window, while the Python package `backend/` keeps all download and recording
+logic.
 
 ---
 
@@ -16,7 +17,9 @@ pywebview window, while Python keeps all download logic.
 |                                 | <----- | events.py   evaluate_js       |
 |  window.__bridge.emit(...)      | events | services.py per-service logic |
 +---------------------------------+        | downloader.py yt-dlp, Spotify |
-        rendered by WebView2               +-------------------------------+
+        rendered by WebView2               | record.py   Spotify recording |
+                                           +-------------------------------+
+                                           (all modules in backend/)
 ```
 
 The page calls methods of the Python `Api` object. Every call returns
@@ -30,28 +33,37 @@ Python pushes progress, status and log events the other way through
 
 ```
 DeuMediaDownloader/
-├── main.py          Entry point, dependency check, creates the pywebview window
-├── api.py           Object exposed to JavaScript (window.pywebview.api)
-├── events.py        Pushes events from Python threads to the page
-├── services.py      Per-service runtimes: resolve URL, queue tasks, forward updates
-├── downloader.py    Spotify API, yt-dlp logic, task managers for all three sources
-├── errors.py        Short, translated versions of download errors for the queue
-├── converter.py     FFmpeg discovery, metadata and cover embedding via mutagen
-├── clipboard.py     Windows clipboard access for the Paste button
-├── config.py        Version, formats, translations, configuration I/O
-├── build.py         Fully automated build: PyInstaller plus Inno Setup
-├── installer.iss    Inno Setup script
-├── DeuMediaDownloader.spec   PyInstaller spec
-├── frontend/        The interface (see below)
-├── img/             Windows icon and its SVG source
-├── tests/           pytest tests for the backend
-└── tools/           Smoke test, mock data generator, icon helpers
+├── main.py                 Entry point, dependency check, creates the pywebview window
+├── backend/                Python package with all backend modules
+│   ├── api.py              Object exposed to JavaScript (window.pywebview.api)
+│   ├── events.py           Pushes events from Python threads to the page
+│   ├── services.py         Per-service runtimes: resolve URL, queue tasks, forward updates
+│   ├── downloader.py       Spotify API, yt-dlp logic, task managers for all three sources
+│   ├── record.py           Spotify recording pipeline: play, record, encode, tag
+│   ├── recorder.py         Per-process audio capture (WASAPI process loopback)
+│   ├── spotify_session.py  Hidden Spotify player window, login, playback state
+│   ├── login_page.py       Page the browser shows after the Spotify login
+│   ├── errors.py           Short, translated versions of download errors for the queue
+│   ├── converter.py        FFmpeg discovery, metadata and cover embedding via mutagen
+│   ├── clipboard.py        Windows clipboard access for the Paste button
+│   └── config.py           Version, formats, translations, configuration I/O
+├── build.py                Fully automated build: PyInstaller plus Inno Setup
+├── installer.iss           Inno Setup script
+├── DeuMediaDownloader.spec PyInstaller spec
+├── frontend/               The interface (see below)
+├── img/                    Windows icon and its SVG source
+└── tools/                  Smoke test, mock data generator, icon helpers
 ```
+
+Inside `backend/` the modules import each other relatively (`from .config import T`);
+`main.py`, `tools/` and tests import them as `backend.<module>`.
 
 Dependency direction:
 
 ```
 main.py -> api.py -> services.py -> downloader.py -> converter.py
+              |            |      \-> record.py -> recorder.py
+              |            |              \-> spotify_session.py -> login_page.py
               |            |              |               |
               +------------+--------------+---------------+---> config.py
               +---> events.py
@@ -72,7 +84,11 @@ main.py -> api.py -> services.py -> downloader.py -> converter.py
    window (720 by 330 pixels for the launcher). Rounded corners on Windows 11 are requested
    through `DwmSetWindowAttribute`.
 4. `webview.start(http_server=True)` serves the `frontend/` folder over a local HTTP
-   server, which the JavaScript ES modules need.
+   server, which the JavaScript ES modules need. WebView2 runs with pywebview's default
+   private (temporary) profile on purpose: a persistent profile would keep an HTTP cache of
+   the app's own files across runs, so an update could show the old interface.
+5. `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` gets `--autoplay-policy=no-user-gesture-required`,
+   because the hidden Spotify player has no user click that would allow audio.
 
 ---
 
@@ -89,6 +105,7 @@ into the `{ok, data}` or `{ok: false, error}` envelope.
 | Downloads | `submit`, `pause_task`, `resume_task`, `cancel_task`, `clear_done` |
 | System | `pick_folder`, `pick_file`, `paste`, `open_folder`, `open_url` |
 | Window | `minimize`, `toggle_maximize`, `get_rect`, `resize_to`, `close`, `set_view`, `save_geometry` |
+| Spotify recording | `record_status`, `record_login`, `record_cancel_login`, `record_logout` |
 | Cleanup | `clear_data`, `uninstall_ffmpeg`, `uninstall_app` |
 
 Because the window is frameless, resizing is done by JavaScript edge handles that call
@@ -259,6 +276,53 @@ the task fail with "Downloaded file not found."
 
 ---
 
+## Spotify recording
+
+Four modules implement [[Spotify Recording|Spotify-Recording]]. `services.py` registers it as
+a fourth service, `spotify_record`, which shares the Spotify view (the switch in the view
+picks which service a submit goes to). Its `ServiceSpec` has `can_pause=False` and a
+`precheck` that stops a submit early when the user is not logged in or not Premium.
+
+### spotify_session.py
+
+`SpotifySession` owns the hidden player window and the login.
+
+- **Login**: `login()` starts a small HTTP server on `127.0.0.1:8888`, opens Spotify's
+  authorize URL in the default browser and waits for the redirect to `/callback`. The code
+  is exchanged by spotipy's `SpotifyOAuth`; the token is cached in
+  `.spotify_record_token_<client_id>`, independent of the browser. `cancel_login()` ends the
+  wait. `status()` returns name and Premium flag (`/v1/me`).
+- **Player**: `ensure_ready()` opens `frontend/recorder.html` in a pywebview window. Spotify's
+  SDK only plays in a *visible* page, so the window is shown but made fully transparent,
+  click-through, without taskbar button and without taking the focus (layered window with
+  alpha 0, `WS_EX_TOOLWINDOW`, `WS_EX_NOACTIVATE`, `SW_SHOWNOACTIVATE`).
+- **Playback**: `play(track_id)` sets the player volume to `RECORD_VOLUME` (0.001) and starts
+  the track on the SDK device through the Web API. The page reports the player state; the
+  session derives `played` and `ended` from it (pause at the end, player inactive, or a
+  different track).
+
+### recorder.py
+
+`ProcessRecorder` captures the audio of one process tree with WASAPI process loopback (the
+`proc-tap` package) into a raw float32 file and tracks the peak level. `find_browser_pid()`
+finds the WebView2 browser process by the user data folder pywebview started it with.
+
+### record.py
+
+`record_spotify_track()` is the worker of `SpotifyRecordManager` (one recording at a time).
+It records until the track ends (with fallbacks for a position that stops at the end), then
+hands the rest to a background thread so the next track can start: FFmpeg amplifies the
+capture to a peak of about -1.5 dBFS, cuts the silence before the first sound and after the
+track, adds one second of silence at both ends and encodes to the chosen format; mutagen
+writes the tags.
+
+### login_page.py
+
+Renders the self-contained page the browser shows after the login (success or "Login
+cancelled"), in the app's colours.
+
+---
+
 ## errors.py
 
 `short_error(message)` turns a raw error into a few translated words for the queue, for
@@ -313,7 +377,9 @@ Vanilla ES modules, no framework and no build step.
 
 | File or folder | Purpose |
 |---|---|
-| `index.html`, `css/` | Page shell and styles (`base.css`, `components.css`, `views.css`, `settings.css`) |
+| `index.html`, `css/` | Page shell and styles (`base.css`, `components.css`, `views.css`, `settings.css`, `motion.css`) |
+| `css/motion.css`, `js/motion.js` | All animations in one place, plus helpers to replay an animation and to animate an element out before removing it |
+| `recorder.html` | Hidden player page for the Spotify recording (Web Playback SDK) |
 | `js/main.js` | Entry point: bootstrap, navigation between launcher and downloaders |
 | `js/bridge.js` | Calls to the Python `Api` and the incoming event channel |
 | `js/mock-bridge.js`, `mock/` | Simulated backend for working on the interface without Python |
@@ -345,7 +411,6 @@ API calls.
 ## Tests
 
 ```bash
-python -m pytest                          # backend tests
 node --test frontend/tests/*.test.mjs     # frontend unit tests
 python tools/smoke_test.py                # drive the real window (no downloads)
 ```
@@ -359,10 +424,10 @@ checks navigation, settings and the format dropdowns through `evaluate_js`.
 
 The existing pattern can be reused for a fourth source like this:
 
-1. In `downloader.py`: add `is_x_url()`, `XTask`, `extract_x_entries()`,
+1. In `backend/downloader.py`: add `is_x_url()`, `XTask`, `extract_x_entries()`,
    `download_x_task()` and `XDownloadManager` following the TikTok example.
-2. In `services.py`: add a `ServiceSpec` and register it in `build_runtimes()`.
-3. In `config.py`: add keys with their own prefix to `DEFAULT_CONFIG` and translations to
+2. In `backend/services.py`: add a `ServiceSpec` and register it in `build_runtimes()`.
+3. In `backend/config.py`: add keys with their own prefix to `DEFAULT_CONFIG` and translations to
    `STRINGS` for both languages.
 4. In `frontend/`: add the service to `js/services.js`, its settings to
    `js/settings-schema.js`, a card to `js/views/launcher.js` and an icon to `img/`.

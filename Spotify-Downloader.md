@@ -1,7 +1,12 @@
 # Spotify Downloader
 
 Downloads single tracks, complete playlists and albums. Metadata comes from the official
-Spotify Web API, the audio from the best matching YouTube source.
+Spotify Web API. The audio comes from one of two sources, chosen with the switch at the top:
+
+- **YouTube download** (default, described on this page): the best matching YouTube source,
+  a few seconds per song.
+- **Spotify recording**: the original Spotify stream, recorded in real time with a Premium
+  account. See [[Spotify Recording|Spotify-Recording]].
 
 ---
 
@@ -19,10 +24,12 @@ the "API Credentials Required" message.
 +------------------------------------------------------------------+
 | <- DeuMediaDownloader                          [gear] [_][#][X]  |
 +------------------------------------------------------------------+
+| [YouTube download | Spotify recording]  short explanation        |
++------------------------------------------------------------------+
 | Spotify URL  [.........................] [Paste] [Clear]         |
 +------------------------------------------------------------------+
 | Format [MP3]  Quality [320 kbps]                                 |
-| Save to [......................] [Browse]  [Download]            |
+| Save to [..............] [Browse]                   [Download]   |
 +------------------------------------------------------------------+
 | Download Queue  (3 items)                        [Clear Done]    |
 |   Title - Artist  MP3       [========--] Downloading  [||] [x]   |
@@ -63,7 +70,7 @@ Spotify's Web API rejects requests for the track list of a playlist you don't ow
 longer approves for small, personal apps. This affects every playlist that isn't yours,
 including public ones created by someone else or by Spotify itself.
 
-As of v1.6.2 the app works around this automatically: on a 403 it falls back to reading the
+As of v6.2 the app works around this automatically: on a 403 it falls back to reading the
 playlist's public embed page (`open.spotify.com/embed/playlist/...`), which exposes the
 same track list without that restriction, and then fetches each track's full metadata
 individually. This has one limitation the official API doesn't have: the embed page only
@@ -152,6 +159,7 @@ tutorial is at the top of the dialog):
 |---|---|---|
 | Client ID | empty | Spotify API credentials |
 | Client Secret | empty | Spotify API credentials |
+| Spotify Account | - | Log in and out for [[Spotify Recording|Spotify-Recording]], shows the account name and Premium or Free |
 | Concurrent Downloads | 2 | Number of parallel workers |
 | Filename | `{artist} - {title}` | Naming scheme, see [[Filename Templates|Filename-Templates]] |
 | Skip Existing Files | on | Do not re-download tracks that already exist |
