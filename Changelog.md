@@ -3,8 +3,8 @@
 Summary of the version history. Full release notes are on the
 [Releases page](https://github.com/EmilDeuOfficial/DeuMediaDownloader/releases).
 
-Version names: the release titles use the short form `vMINOR.PATCH` (v7.1); the git tags
-keep the full form (`v7.1`).
+Version names: releases and git tags use the short form `vMINOR.PATCH` (v7.1). Only the
+app and the installer keep the full form internally (`1.7.1`).
 
 ---
 
