@@ -73,7 +73,7 @@ need that. Everywhere else, including the git tags, the leading `1.` is dropped:
 |---|---|---|
 | `APP_VERSION`, `installer.iss` | `1.MINOR.PATCH` | `1.7.1` |
 | Git tag | `vMINOR.PATCH` | `v7.1` |
-| Release title | `DeuMediaDownloader vMINOR.PATCH` | `DeuMediaDownloader v7.1` |
+| Release title | `vMINOR.PATCH` | `v7.1` |
 | Release notes heading | `## DeuMediaDownloader vMINOR.PATCH - Subject` | `## DeuMediaDownloader v7.1 - Spotify recording` |
 | README badge, wiki, changelog | `vMINOR.PATCH` | `v7.1` |
 
@@ -195,7 +195,7 @@ Only the installer is published as a release asset, never the portable EXE.
 ### Bugfix
 
 ```bash
-gh release create "v7.2" "dist/DeuMediaDownloader_Setup.exe" --title "DeuMediaDownloader v7.2" --notes "## DeuMediaDownloader v7.2 - Bugfix
+gh release create "v7.2" "dist/DeuMediaDownloader_Setup.exe" --title "v7.2" --notes "## DeuMediaDownloader v7.2 - Bugfix
 
 ### Fix
 - What was fixed
@@ -214,7 +214,7 @@ gh release create "v7.2" "dist/DeuMediaDownloader_Setup.exe" --title "DeuMediaDo
 ### Feature
 
 ```bash
-gh release create "v8.0" "dist/DeuMediaDownloader_Setup.exe" --title "DeuMediaDownloader v8.0" --notes "## DeuMediaDownloader v8.0 - Feature name
+gh release create "v8.0" "dist/DeuMediaDownloader_Setup.exe" --title "v8.0" --notes "## DeuMediaDownloader v8.0 - Feature name
 
 ### New in this version
 - What was added
