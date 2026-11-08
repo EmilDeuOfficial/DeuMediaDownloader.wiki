@@ -44,6 +44,8 @@ Current version: **v7.1**
 - [[YouTube Downloader|YouTube-Downloader]] - Videos and music, playlists, subtitles, SponsorBlock
 - [[TikTok Downloader|TikTok-Downloader]] - Videos, profiles, hashtags and sounds
 - [[TikTok Cookies|TikTok-Cookies]] - Step-by-step tutorial for the TikTok login cookies
+- [[Instagram Cookies|Instagram-Cookies]] - Login cookies for Instagram profiles, reels and posts
+- [[YouTube Cookies|YouTube-Cookies]] - Sign-in for age-restricted and members-only YouTube videos
 - [[Formats and Quality|Formats-and-Quality]] - Which audio and video format makes sense when
 - [[Filename Templates|Filename-Templates]] - Naming schemes and placeholders
 - [[Settings]] - Complete reference of every option

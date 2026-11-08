@@ -9,6 +9,8 @@
 - [[TikTok Downloader|TikTok-Downloader]]
 - [[Spotify API Setup|Spotify-API-Setup]]
 - [[TikTok Cookies|TikTok-Cookies]]
+- [[Instagram Cookies|Instagram-Cookies]]
+- [[YouTube Cookies|YouTube-Cookies]]
 - [[Formats and Quality|Formats-and-Quality]]
 - [[Filename Templates|Filename-Templates]]
 - [[Settings]]

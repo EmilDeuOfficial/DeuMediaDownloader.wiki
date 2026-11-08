@@ -12,6 +12,8 @@ app and the installer keep the full form internally (`1.7.1`).
 
 | Version | Change |
 |---|---|
+| v7.4.1 | YouTube sign-in for age-restricted and members-only videos: browser cookies or a cookie file in the YouTube settings (see [[YouTube Cookies|YouTube-Cookies]]), also used by the Spotify downloader. A short hint replaces yt-dlp's "Sign in to confirm your age" text |
+| v7.4 | Much faster MOV and AVI conversion (H.264 is copied, anything else is re-encoded on the graphics card when there is one), the conversion is part of the progress bar with percent in the queue and can be cancelled. Click a finished entry to show it in Explorer, right click to copy its link |
 | v7.1 | New [[Spotify Recording|Spotify-Recording]] mode next to the YouTube download: records the original Spotify stream with a Premium account (silent player, only the player's audio, one second of silence at both ends). Spotify account (name, Premium or Free, log in and out) in the settings, login through the normal browser. Calm animations throughout the app. The download button sits right of the option rows, with a short explanation of the mode next to the switch. Fix: updates are no longer hidden behind an old browser cache. The Python code moved into a `backend/` package |
 | v7.0 | The whole interface was rewritten in HTML, CSS and JavaScript (pywebview and the Edge WebView2 runtime), the Python backend stays. New: separate Format and Quality dropdowns, video up to 4K (2160p) and 2K (1440p), pause, resume and cancel for every download, FLAC and AIFF for audio, MOV and AVI for video, short error texts in the queue, the file extension next to each queue entry, tutorial pages in this wiki linked from the settings |
 
