@@ -98,8 +98,9 @@ v6.1 each has its own, and "Browse" only changes the one for the window you're i
 
 ### How do I change the language afterwards?
 
-Set the content of `%USERPROFILE%\.spotify_downloader\language` to `de` or `en` and restart
-the app. See [[Settings]].
+Open the settings of any downloader (gear icon), pick German or English under **Language** at
+the top and click **Save**. No restart is needed. Before v7.5 the language could only be changed
+in a file, see [[Settings]].
 
 ### Why does the installer ask for administrator rights?
 

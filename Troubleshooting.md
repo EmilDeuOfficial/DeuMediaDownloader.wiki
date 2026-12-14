@@ -58,10 +58,26 @@ just "not yours"), in which case there is no workaround. See "Playlists you don'
 [[Spotify Downloader|Spotify-Downloader]] for how the fallback works and its one limitation
 (very large foreign playlists are capped at roughly 100 tracks).
 
-### "invalid_client" when logging in
+### "Spotify does not know this Client ID"
 
-The cached refresh token belongs to a different Client ID than the one currently entered in
-Settings - for example after switching to a new Spotify app. As of v6.0 the token cache
+The app with this Client ID does not exist at Spotify. Either it was deleted in the dashboard
+or the ID was not copied completely. Open the
+[Spotify dashboard](https://developer.spotify.com/dashboard), create a new app if yours is gone,
+and enter its Client ID and Client Secret in the settings. See
+[[Spotify API Setup|Spotify-API-Setup]].
+
+Before v7.5 the same problem was shown as `invalid_client: Failed to get client`.
+
+### "The Client Secret does not match the Client ID"
+
+Copy the Client Secret from the dashboard again (**View client secret**), from the same app as
+the Client ID.
+
+### "invalid_client" when logging in (before v7.5)
+
+With "Failed to get client", see "Spotify does not know this Client ID" above. Otherwise the
+cached refresh token may belong to a different Client ID than the one currently entered in
+Settings, for example after switching to a new Spotify app. As of v6.0 the token cache
 file name includes the Client ID, so this self-heals on the next login attempt. If you still
 see it, delete `%USERPROFILE%\.spotify_downloader\.spotify_token_cache_<client_id>` for the
 Client ID shown in Settings and try again.
@@ -105,6 +121,10 @@ and accept the login offer.
 
 The recording mode only works with a Premium account. Use the YouTube download mode with a
 free account.
+
+If you have Premium and still see this or "Free account" in the settings, update to v7.5 or
+newer. Spotify no longer tells newer developer apps the kind of account, and older versions took
+the missing answer for a free account.
 
 ### "Port 8888 is in use"
 

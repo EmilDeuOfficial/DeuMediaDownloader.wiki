@@ -159,7 +159,7 @@ tutorial is at the top of the dialog):
 |---|---|---|
 | Client ID | empty | Spotify API credentials |
 | Client Secret | empty | Spotify API credentials |
-| Spotify Account | - | Log in and out for [[Spotify Recording|Spotify-Recording]], shows the account name and Premium or Free |
+| Spotify Account | - | Log in and out for [[Spotify Recording|Spotify-Recording]], shows the account name and, if Spotify reports it, Premium or Free |
 | Concurrent Downloads | 2 | Number of parallel workers |
 | Filename | `{artist} - {title}` | Naming scheme, see [[Filename Templates|Filename-Templates]] |
 | Skip Existing Files | on | Do not re-download tracks that already exist |

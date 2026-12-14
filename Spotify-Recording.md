@@ -37,9 +37,10 @@ away.
 2. In the app open the Spotify settings (gear icon). Under **Spotify Account** click
    **Log in**. The Spotify login opens in your normal browser; confirm the access. The
    browser then shows "Login complete" and you can close the tab.
-3. The settings now show your account name and **Premium account**. A free account is
-   shown with a warning: recording with it is not recommended, because ads would be
-   recorded too.
+3. The settings now show your account name and the kind of account. Spotify no longer reports
+   it to newer developer apps; the settings then show **Logged in (Premium is needed for
+   recording)**, which is fine with a Premium account. Recording does not work with a free
+   account.
 
 If you click **Record** without being logged in, the app offers the login right away.
 

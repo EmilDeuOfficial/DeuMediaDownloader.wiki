@@ -281,7 +281,7 @@ the task fail with "Downloaded file not found."
 Four modules implement [[Spotify Recording|Spotify-Recording]]. `services.py` registers it as
 a fourth service, `spotify_record`, which shares the Spotify view (the switch in the view
 picks which service a submit goes to). Its `ServiceSpec` has `can_pause=False` and a
-`precheck` that stops a submit early when the user is not logged in or not Premium.
+`precheck` that stops a submit early when the user is not logged in or Spotify reports a free account.
 
 ### spotify_session.py
 
@@ -291,7 +291,8 @@ picks which service a submit goes to). Its `ServiceSpec` has `can_pause=False` a
   authorize URL in the default browser and waits for the redirect to `/callback`. The code
   is exchanged by spotipy's `SpotifyOAuth`; the token is cached in
   `.spotify_record_token_<client_id>`, independent of the browser. `cancel_login()` ends the
-  wait. `status()` returns name and Premium flag (`/v1/me`).
+  wait. `status()` returns name and Premium flag (`/v1/me`); the flag is `None` when Spotify
+  does not report the kind of account.
 - **Player**: `ensure_ready()` opens `frontend/recorder.html` in a pywebview window. Spotify's
   SDK only plays in a *visible* page, so the window is shown but made fully transparent,
   click-through, without taskbar button and without taking the focus (layered window with

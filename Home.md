@@ -27,7 +27,7 @@ Current version: **v7.1**
 | Metadata | Title, artist, album, year and cover art are embedded in audio files |
 | Parallel downloads | Configurable number of concurrent downloads per downloader |
 | Filenames | Freely selectable naming schemes with placeholders |
-| Bilingual | German and English, language is set during setup |
+| Bilingual | German and English, chosen during setup and changeable in the settings |
 | Installer | Inno Setup installer that sets up FFmpeg and the WebView2 runtime when needed |
 | Animations | Smooth, calm animations throughout the app (off when Windows reduces animations) |
 

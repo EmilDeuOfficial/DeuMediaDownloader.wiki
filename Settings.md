@@ -11,7 +11,7 @@ The same folder also holds:
 | File | Contents |
 |---|---|
 | `config.json` | All settings |
-| `language` | `de` or `en`, written by the installer |
+| `language` | `de` or `en`, written by the installer and by the language setting |
 | `.spotify_token_cache_<client_id>` | OAuth token from Spotify, one file per Client ID |
 | `.spotify_record_token_<client_id>` | Login of the Spotify recording mode (removed by **Log out**) |
 
@@ -66,7 +66,8 @@ under `%USERPROFILE%\Music`.
 | `sp_rec_format` | `FLAC (Lossless)` | Last selected format and quality for recordings |
 
 The **Spotify Account** section at the top of the Spotify settings dialog shows the account
-name, whether it is Premium, and the **Log in** / **Log out** button for the recording mode.
+name, the kind of account if Spotify reports it, and the **Log in** / **Log out** button for
+the recording mode.
 It has no key in `config.json`; the login is stored in `.spotify_record_token_<client_id>`.
 
 ---
@@ -124,12 +125,12 @@ The language is not stored in `config.json` but in a separate file:
 ```
 
 Its content is either `de` or `en`. The installer writes it based on the selected setup
-language. To change the language afterwards, replace the content of this file and restart
-the app:
+language.
 
-```bash
-echo en > "%USERPROFILE%\.spotify_downloader\language"
-```
+As of v7.5 the language can be changed in the app: it is the first entry in the settings of
+every downloader and applies to the whole app. After **Save** the window reloads in the new
+language; the open downloader and a link in the URL field are kept. In older versions, replace
+the content of the file and restart the app.
 
 If the file contains an unknown code or is missing, the app uses English. If an individual
 translation is missing, the English text is used automatically.
